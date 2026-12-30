@@ -2,7 +2,9 @@
 
 Este documento recoge el estado actual y las ideas para próximas versiones.
 El orden es orientativo y puede cambiar según el tiempo y las aportaciones de
-la comunidad.
+la comunidad. Las ideas de contenido detalladas (imágenes, Fábrica de Robots,
+Fábrica de Nanobots, naves Nova y Supernova con destrucción de planetas)
+están en **[IDEAS_FUTURAS.md](IDEAS_FUTURAS.md)**.
 
 ## Estado actual (v1.x — un jugador, offline)
 
@@ -42,6 +44,14 @@ todavía.
       bonificaciones temporales de producción, anomalías espaciales.
 - [ ] **Tutorial interactivo** de primeros pasos (minas, energía,
       investigación, flotas, mapa galáctico).
+- [ ] **Imágenes realistas** para naves, minas, tecnologías y fábricas
+      (recursos locales, sin CDN; ver [IDEAS_FUTURAS.md](IDEAS_FUTURAS.md)).
+- [ ] **Fábrica de Robots planetaria**: reduce el tiempo de construcción de
+      minas y naves. La Fábrica de Robots lunar actual solo afecta a la luna.
+- [ ] **Fábrica de Nanobots**: reduce el tiempo de investigación; el
+      Laboratorio ya reduce investigaciones un 10 % aditivo por nivel.
+- [ ] **Nova** y **Supernova**: naves superiores de gran ataque; la Supernova
+      podrá destruir planetas (requiere diseñar todos los casos límite).
 
 ### Combate y equilibrio
 

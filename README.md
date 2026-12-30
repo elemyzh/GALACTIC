@@ -89,6 +89,12 @@ Ideas y funciones planeadas para después, detalladas en
 **[docs/ROADMAP.md](docs/ROADMAP.md)**:
 
 - 🎯 Misiones diarias, logros, eventos galácticos y tutorial.
+- 🖼️ **Imágenes realistas** para naves, minas, tecnologías y fábricas.
+- 🤖 **Fábrica de Robots** (menos tiempo de minas y naves) y **Fábrica de
+  Nanobots** (menos tiempo de investigación), con el Laboratorio acelerando
+  las investigaciones.
+- 🌟 **Nova** y **Supernova**, naves superiores; la Supernova podrá destruir
+  planetas.
 - ⚔️ Animación visual de los combates.
 - 🌐 **Multijugador**: backend y **base de datos**, cuentas, mundo compartido,
   alianzas y comercio entre jugadores reales.
@@ -113,6 +119,7 @@ docs/
   GUIA_DE_JUEGO.md         Manual de juego
   ARQUITECTURA.md          Documentación técnica
   ROADMAP.md               Futuras versiones y tareas pendientes
+  IDEAS_FUTURAS.md         Ideas de contenido: imágenes, fábricas, Nova/Supernova
   assets/banner.svg        Banner del proyecto
 presentacion/
   index.html               Página de presentación (MobilKit)
@@ -127,6 +134,9 @@ presentacion/
   flujo de arranque y limitaciones conocidas.
 - [Hoja de ruta](docs/ROADMAP.md): estado actual, pendientes y futuras
   versiones (multijugador, alertas en tiempo real, base de datos...).
+- [Ideas futuras](docs/IDEAS_FUTURAS.md): imágenes para naves y edificios,
+  Fábrica de Robots, Fábrica de Nanobots, Nova y Supernova (destrucción de
+  planetas).
 - [Contribuir](CONTRIBUTING.md): cómo reportar bugs, proponer ideas y enviar
   pull requests.
 
