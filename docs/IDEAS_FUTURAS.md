@@ -88,34 +88,41 @@ las naves**.
 
 ### Idea
 
-Añadir una **Fábrica de Nanobots** que reduzca el **tiempo de producción de
-las tecnologías** (investigaciones).
+Añadir una **Fábrica de Nanobots** que reduzca el tiempo de construcción de
+las **naves, las minas y los demás edificios**, como hace la Fábrica de
+Robots pero como mejora avanzada. Se activa cuando la Fábrica de Robots y la
+investigación de **Computación** alcanzan niveles altos.
 
-### Estado actual del código
+### Activación / requisitos
 
-- `researchTimeForLevel()` ya divide el tiempo por
-  `(1 + nivel_lab * 0.10)`: el laboratorio ya acelera las investigaciones un
-  10 % aditivo por nivel. La idea de que «más laboratorio = menos tiempo de
-  investigación» **ya está aplicada**, aunque no se muestra de forma explícita
-  al jugador.
+- **Fábrica de Robots** (planetaria) a nivel alto: orientativo **nivel 7–9**
+  (falta decidir el valor exacto).
+- **Computación** a nivel alto: orientativo **nivel 6–7** (falta decidir el
+  valor exacto).
+- Además: coste alto, consumo de energía y campos; es un edificio de fase
+  avanzada.
+- Hasta cumplir ambos requisitos, la Fábrica de Nanobots aparece bloqueada
+  indicando qué nivel falta de cada requisito.
 
-### Enfoque propuesto
+### Efecto propuesto
 
-- Nueva entrada en `BUILDINGS` (clave tentativa `nanobot_factory`), con
-  requisitos de Laboratorio y Fábrica de Robots (o Computación), consumo de
-  energía y campos.
-- Efecto por nivel: reducir el tiempo de investigación en
-  `researchTimeForLevel()`, con tope máximo; decidir si se suma con el
-  laboratorio o se multiplica.
-- Hacer visible la bonificación total en la vista de Investigaciones y en la
-  cola del laboratorio.
-- Opcional: arte o animación de nanobots en la tarjeta del edificio.
+- Reduce el tiempo de construcción de **naves** en `shipTimeForLevel()` y de
+  **minas y demás edificios** en `buildTimeForLevel()`, con un porcentaje por
+  nivel y un tope máximo para que el tiempo nunca llegue a cero.
+- Se acumula con la Fábrica de Robots (y con la fábrica de naves, el
+  astillero y el laboratorio); decidir si la reducción se suma o se multiplica.
+- **No reduce el tiempo de investigación**: eso corresponde al Laboratorio.
+- Mostrar la reducción total en la cola de construcción y en las tarjetas de
+  naves y edificios.
 
 ### Preguntas abiertas
 
-- ¿Es un edificio planetario, una investigación o una mejora lunar?
-- ¿Reduce todas las investigaciones o solo algunas?
-- ¿Qué tope de reducción se aplica para no romper el equilibrio?
+- Nivel exacto de Fábrica de Robots (¿7 o 9?) y de Computación (¿6 o 7?).
+- ¿Reduce también el tiempo de defensas y del resto de edificios, o solo
+  minas, edificios de producción y naves?
+- ¿Qué tope máximo de reducción se aplica y cómo se combina con la Fábrica de
+  Robots?
+- ¿Es un edificio planetario (uno por planeta) o una mejora global?
 
 ---
 
@@ -128,15 +135,15 @@ investigación**.
 
 ### Nota importante
 
-Como se indica arriba, el código actual ya hace que cada nivel de
-Laboratorio reduzca el tiempo de investigación un 10 % aditivo
-(`researchTimeForLevel()`), y además reduce el tiempo de construcción de
-edificios un 5 % por nivel (`buildTimeForLevel()`). Lo que falta es:
+El código actual ya hace que cada nivel de Laboratorio reduzca el tiempo de
+investigación un 10 % aditivo (`researchTimeForLevel()`), y además reduce el
+tiempo de construcción de edificios un 5 % por nivel (`buildTimeForLevel()`).
+La Fábrica de Nanobots no toca la investigación, así que el Laboratorio queda
+como único modificador de los tiempos de investigación. Lo que falta es:
 
 - Mostrar claramente esa reducción en la interfaz (por ejemplo, «Tiempo base:
   X · Laboratorio nivel N: −Y %»).
-- Decidir si se mantiene el 10 % por nivel o se ajusta junto con la Fábrica de
-  Nanobots.
+- Decidir si se mantiene el 10 % por nivel o se ajusta.
 - Revisar que el tope mínimo (`8000 ms` en investigaciones) siga teniendo
   sentido con las nuevas reducciones.
 

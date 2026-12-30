@@ -90,9 +90,10 @@ Ideas y funciones planeadas para después, detalladas en
 
 - 🎯 Misiones diarias, logros, eventos galácticos y tutorial.
 - 🖼️ **Imágenes realistas** para naves, minas, tecnologías y fábricas.
-- 🤖 **Fábrica de Robots** (menos tiempo de minas y naves) y **Fábrica de
-  Nanobots** (menos tiempo de investigación), con el Laboratorio acelerando
-  las investigaciones.
+- 🤖 **Fábrica de Robots** (menos tiempo de minas, edificios y naves) y
+  **Fábrica de Nanobots** (mejora avanzada que reduce aún más esos tiempos y
+  se activa con Fábrica de Robots y Computación a niveles altos), con el
+  Laboratorio acelerando las investigaciones.
 - 🌟 **Nova** y **Supernova**, naves superiores; la Supernova podrá destruir
   planetas.
 - ⚔️ Animación visual de los combates.

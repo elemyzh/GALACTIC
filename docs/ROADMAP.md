@@ -47,9 +47,13 @@ todavía.
 - [ ] **Imágenes realistas** para naves, minas, tecnologías y fábricas
       (recursos locales, sin CDN; ver [IDEAS_FUTURAS.md](IDEAS_FUTURAS.md)).
 - [ ] **Fábrica de Robots planetaria**: reduce el tiempo de construcción de
-      minas y naves. La Fábrica de Robots lunar actual solo afecta a la luna.
-- [ ] **Fábrica de Nanobots**: reduce el tiempo de investigación; el
-      Laboratorio ya reduce investigaciones un 10 % aditivo por nivel.
+      minas, demás edificios y naves. La Fábrica de Robots lunar actual solo
+      afecta a la luna.
+- [ ] **Fábrica de Nanobots**: mejora avanzada que reduce el tiempo de
+      construcción de naves, minas y demás edificios; se activa con la
+      Fábrica de Robots a nivel alto (7–9) y Computación a nivel alto (6–7).
+      No afecta a la investigación: el Laboratorio ya reduce investigaciones
+      un 10 % aditivo por nivel.
 - [ ] **Nova** y **Supernova**: naves superiores de gran ataque; la Supernova
       podrá destruir planetas (requiere diseñar todos los casos límite).
 
