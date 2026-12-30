@@ -1,0 +1,240 @@
+/* ==========================================================================
+   Página de presentación de Galactic Empire: Conquest
+   Estilos propios sobre MobilKit; todo usa tokens --mk-* para respetar el tema.
+   ========================================================================== */
+
+:root {
+  --pres-ok: rgb(var(--mk-rgb-success));
+  --pres-warn: rgb(var(--mk-rgb-warning));
+  --pres-danger: rgb(var(--mk-rgb-danger));
+  --pres-accent: rgb(var(--mk-rgb-accent));
+  --pres-violet: rgb(var(--mk-rgb-violet));
+  --pres-soft: rgba(var(--mk-rgb-accent), .13);
+  --pres-line: var(--mk-border);
+  --pres-card: linear-gradient(160deg, var(--mk-surface-2), var(--mk-surface));
+}
+
+#presentacion > .pres-content {
+  max-width: 1120px;
+  padding-top: calc(18px + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ---------- Cabecera ---------- */
+.pres-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.pres-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mk-fg);
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: .02em;
+}
+.pres-brand span { color: var(--mk-muted); font-weight: 600; }
+.pres-top-actions { display: flex; align-items: center; gap: 8px; }
+
+/* ---------- Hero ---------- */
+.pres-hero { text-align: center; margin-bottom: 34px; }
+.pres-banner {
+  width: 100%;
+  max-width: 860px;
+  height: auto;
+  border-radius: var(--mk-radius-lg);
+  border: 1px solid var(--pres-line);
+  box-shadow: var(--mk-shadow-lg);
+  margin: 0 auto 18px;
+  display: block;
+}
+.pres-lead {
+  max-width: 720px;
+  margin: 0 auto 18px;
+  color: var(--mk-muted);
+  font-size: 16px;
+  line-height: 1.6;
+}
+.pres-lead strong { color: var(--mk-fg); }
+.pres-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 22px;
+}
+.pres-themes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.pres-themes-label { font-size: 12px; color: var(--mk-muted); }
+.pres-theme-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+
+/* ---------- Secciones ---------- */
+.pres-section { margin: 36px 0; }
+.pres-section > h2 {
+  font-size: clamp(21px, 4.5vw, 27px);
+  color: var(--mk-fg);
+  margin: 0 0 6px;
+  letter-spacing: -.01em;
+}
+.pres-section > .pres-sub {
+  margin: 0 0 16px;
+  color: var(--mk-muted);
+  font-size: 14px;
+  line-height: 1.55;
+  max-width: 780px;
+}
+
+/* ---------- Vista previa ---------- */
+.pres-phone {
+  width: min(100%, 390px);
+  margin: 0 auto;
+  border: 8px solid var(--mk-border-strong);
+  border-radius: 34px;
+  background: var(--mk-bg);
+  box-shadow: var(--mk-shadow-lg);
+  overflow: hidden;
+}
+.pres-phone iframe {
+  display: block;
+  width: 100%;
+  height: 620px;
+  border: 0;
+  background: var(--mk-bg);
+}
+.pres-note {
+  text-align: center;
+  font-size: 12px;
+  color: var(--mk-muted);
+  margin: 12px auto 0;
+  max-width: 620px;
+}
+.pres-note a { color: var(--pres-accent); font-weight: 600; text-decoration: underline; }
+
+/* ---------- Rejillas de tarjetas ---------- */
+.pres-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+@media (min-width: 700px) {
+  .pres-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 1000px) {
+  .pres-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .pres-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+}
+.pres-card {
+  background: var(--pres-card);
+  border: 1px solid var(--pres-line);
+  border-radius: var(--mk-radius);
+  padding: 16px;
+  color: var(--mk-fg);
+  box-shadow: var(--mk-shadow);
+}
+.pres-card .pres-icon {
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--pres-soft);
+  border: 1px solid var(--pres-line);
+  font-size: 21px;
+  margin-bottom: 10px;
+}
+.pres-card h3 { font-size: 15px; margin: 0 0 6px; color: var(--mk-fg); }
+.pres-card p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--mk-muted); }
+.pres-card p strong { color: var(--mk-fg); }
+.pres-step .pres-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--mk-rgb-accent), var(--mk-rgb-violet));
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+/* ---------- MobilKit ---------- */
+.pres-mk-banner {
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(var(--mk-rgb-accent), .22), transparent 55%),
+    var(--pres-card);
+  border: 1px solid var(--pres-line);
+  border-radius: var(--mk-radius-lg);
+  padding: 20px;
+  box-shadow: var(--mk-shadow);
+}
+.pres-mk-banner h3 { font-size: 18px; margin: 0 0 8px; color: var(--mk-fg); }
+.pres-mk-banner p { margin: 0 0 12px; font-size: 14px; line-height: 1.6; color: var(--mk-muted); }
+.pres-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.pres-mk-banner .pres-mk-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---------- Roadmap ---------- */
+.pres-soon {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--pres-warn);
+  border: 1px solid rgba(var(--mk-rgb-warning), .4);
+  background: rgba(var(--mk-rgb-warning), .12);
+  border-radius: 999px;
+  padding: 2px 8px;
+  margin-bottom: 8px;
+}
+
+/* ---------- Comunidad ---------- */
+.pres-community {
+  text-align: center;
+  background: var(--pres-card);
+  border: 1px solid var(--pres-line);
+  border-radius: var(--mk-radius-lg);
+  padding: 24px 18px;
+  box-shadow: var(--mk-shadow);
+}
+.pres-community h2 { margin: 0 0 8px; font-size: 22px; color: var(--mk-fg); }
+.pres-community p { margin: 0 auto 14px; max-width: 640px; color: var(--mk-muted); font-size: 14px; line-height: 1.6; }
+.pres-community .pres-cta { margin-bottom: 0; }
+
+/* ---------- Pie ---------- */
+.pres-footer {
+  margin-top: 34px;
+  padding-top: 16px;
+  border-top: 1px solid var(--pres-line);
+  text-align: center;
+  color: var(--mk-muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.pres-footer a { color: var(--pres-accent); text-decoration: underline; }
+
+@media (min-width: 700px) {
+  #presentacion > .pres-content {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  .pres-phone iframe { height: 660px; }
+}
+@media (max-width: 420px) {
+  .pres-phone { border-width: 6px; border-radius: 28px; }
+  .pres-phone iframe { height: 560px; }
+  .pres-cta .mk-btn { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; }
+}

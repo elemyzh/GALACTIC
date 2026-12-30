@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es" data-mk-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#070a14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<title>Galactic Empire: Conquest</title>
+<link rel="stylesheet" href="css/mobilkit.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="starfield" aria-hidden="true"></div>
+
+<!-- ============================================================
+     PÁGINA: ARRANQUE / PERFILES  (MobilKit .mk-page)
+     ============================================================ -->
+<section id="screen-boot" class="mk-page">
+  <main class="mk-content boot-content">
+    <div class="boot-wrap">
+      <header class="boot-head">
+        <h1 class="logo">GALACTIC<span>EMPIRE</span></h1>
+        <p class="subtitle">CONQUEST</p>
+      </header>
+
+      <div class="mk-card boot-panel" id="profiles-panel">
+        <h2 class="mk-card-title boot-panel-title">Perfiles guardados</h2>
+        <div id="profile-list" class="profile-list"></div>
+        <button id="btn-new-profile" class="mk-btn mk-btn-primary mk-btn-block" data-icon="plus" type="button">NUEVO PERFIL</button>
+      </div>
+
+      <div class="mk-card boot-panel hidden" id="new-profile-panel">
+        <h2 class="mk-card-title boot-panel-title">Crear nuevo perfil</h2>
+        <label class="mk-field">
+          <span class="mk-label">Nombre del comandante</span>
+          <input id="inp-name" class="mk-input" type="text" maxlength="16" placeholder="Ej: Comandante Nova" autocomplete="off">
+        </label>
+        <div class="mk-field">
+          <span class="mk-label">Avatar</span>
+          <div id="avatar-picker" class="avatar-picker"></div>
+        </div>
+        <div class="boot-actions">
+          <button id="btn-back-profiles" class="mk-btn mk-btn-soft" data-icon="back" type="button">Volver</button>
+          <button id="btn-create-game" class="mk-btn mk-btn-primary" data-icon="check" type="button">CREAR IMPERIO</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</section>
+
+<!-- ============================================================
+     PÁGINA: JUEGO  (MobilKit .mk-page)
+     ============================================================ -->
+<section id="screen-game" class="mk-page">
+
+  <header id="topbar">
+    <button id="btn-menu" class="mk-btn mk-btn-icon mk-btn-glass" type="button" data-mk-panel="#sidebar" data-icon="menu" aria-label="Abrir menú"></button>
+    <div class="topbar-planet">
+      <strong id="tb-planet-name">—</strong>
+      <small id="tb-planet-coords">—</small>
+    </div>
+    <button id="btn-planet-switch" class="mk-btn mk-btn-icon mk-btn-glass" aria-label="Cambiar planeta" data-icon="location" type="button"></button>
+    <button id="btn-notif" class="mk-btn mk-btn-icon mk-btn-glass" aria-label="Mensajes" data-icon="mail" type="button"><span id="notif-count" class="notif-badge hidden">0</span></button>
+    <div class="res-bar">
+      <div class="res-item" data-res="iron"><span class="res-ico ico-iron">⛏</span><div class="res-vals"><span class="res-amount" id="r-iron">0</span><span class="res-rate" id="rr-iron">+0/h</span></div></div>
+      <div class="res-item" data-res="crystal"><span class="res-ico ico-crystal">💎</span><div class="res-vals"><span class="res-amount" id="r-crystal">0</span><span class="res-rate" id="rr-crystal">+0/h</span></div></div>
+      <div class="res-item" data-res="deuterium"><span class="res-ico ico-deut">⚗</span><div class="res-vals"><span class="res-amount" id="r-deuterium">0</span><span class="res-rate" id="rr-deuterium">+0/h</span></div></div>
+      <div class="res-item" data-res="norio"><span class="res-ico ico-norio">⬢</span><div class="res-vals"><span class="res-amount" id="r-norio">0</span><span class="res-rate" id="rr-norio">+0/h</span></div></div>
+      <div class="res-item" data-res="energy"><span class="res-ico ico-energy">⚡</span><div class="res-vals"><span class="res-amount" id="r-energy">0</span><span class="res-rate" id="rr-energy">/0</span></div></div>
+    </div>
+  </header>
+
+  <div id="alerts-bar" class="alerts-bar"></div>
+
+  <main id="main" class="mk-content game-content">
+    <section class="view active" id="view-overview">
+      <div class="view-head"><h2 id="ov-planet-title">Mi planeta</h2><p class="muted" id="ov-planet-sub">—</p></div>
+      <div class="mk-card planet-showcase">
+        <div id="ov-planet" class="planet-big"></div>
+        <div class="planet-meta">
+          <div class="meta-row"><span>Temperatura</span><strong id="ov-temp">—</strong></div>
+          <div class="meta-row"><span>Bonificación</span><strong id="ov-temp-bonus">—</strong></div>
+          <div class="meta-row"><span>Campos</span><strong id="ov-fields">—</strong></div>
+        </div>
+      </div>
+      <div class="mk-card energy-card" id="ov-energy-card">
+        <h3>⚡ Sistema de energía</h3>
+        <div class="energy-bars">
+          <div class="eb-row"><span>Producida</span><strong id="ov-energy-prod">0</strong></div>
+          <div class="eb-row"><span>Consumida</span><strong id="ov-energy-cons">0</strong></div>
+          <div class="eb-row total"><span>Balance</span><strong id="ov-energy-bal">0</strong></div>
+          <div class="eb-row"><span>Eficiencia</span><strong id="ov-energy-eff">100%</strong></div>
+        </div>
+        <div id="ov-energy-warn" class="energy-warn hidden">⚠ ENERGÍA INSUFICIENTE. MEJORA TU PLANTA SOLAR.</div>
+      </div>
+      <div class="quick-stats">
+        <div class="mk-card qs-card"><span>Producción total</span><strong id="ov-prod-total">0/h</strong></div>
+        <div class="mk-card qs-card"><span>Nivel económico</span><strong id="ov-econ-level">0</strong></div>
+      </div>
+      <div id="ov-capital-panel" class="mk-card settings-card hidden">
+        <h3>🏛 Resumen del imperio (capital)</h3>
+        <div id="ov-capital-info"></div>
+      </div>
+      <div id="ov-moon-panel" class="mk-card moon-info-card hidden">
+        <h3>🌙 Luna</h3>
+        <div id="ov-moon-info"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-resources">
+      <div class="view-head"><h2>Recursos</h2><p class="muted">Minas y planta de energía solar.</p></div>
+      <div id="res-cards" class="cards-grid"></div>
+    </section>
+
+    <section class="view" id="view-facilities">
+      <div class="view-head"><h2>Instalaciones</h2><p class="muted">Almacenes, laboratorio, fábrica, astillero, defensa, comunicaciones y terraformación.</p></div>
+      <div id="fac-cards" class="cards-grid"></div>
+    </section>
+
+    <section class="view" id="view-research">
+      <div class="view-head"><h2>Investigaciones</h2><p class="muted">Tecnologías que desbloquean naves, defensas y mejoras.</p></div>
+      <div id="research-status" class="research-status"></div>
+      <div id="research-cards" class="cards-grid"></div>
+    </section>
+
+    <section class="view" id="view-shipyard">
+      <div class="view-head"><h2>Astillero</h2><p class="muted">Fabricación de naves militares, de transporte y especiales.</p></div>
+      <div id="shipyard-status" class="research-status"></div>
+      <div id="shipyard-cards" class="cards-grid"></div>
+    </section>
+
+    <section class="view" id="view-defenses">
+      <div class="view-head"><h2>Defensas</h2><p class="muted">Estructuras defensivas del planeta.</p></div>
+      <div id="def-status" class="research-status"></div>
+      <div id="def-cards" class="cards-grid"></div>
+    </section>
+
+    <section class="view" id="view-fleet">
+      <div class="view-head"><h2>Flota</h2><p class="muted">Administra tus naves y envía misiones.</p></div>
+      <div class="fleet-section"><h3>🚀 Naves disponibles</h3><div id="fleet-ships" class="fleet-ships-grid"></div></div>
+      <div class="fleet-section">
+        <h3>🎯 Enviar flota</h3>
+        <div class="mk-card fleet-form">
+          <label class="field-inline"><span>Destino (G:S:P)</span>
+            <div class="coord-inputs">
+              <input class="mk-input" type="number" id="fleet-g" min="1" max="3" value="1" inputmode="numeric" aria-label="Galaxia">
+              <input class="mk-input" type="number" id="fleet-s" min="1" max="10" value="1" inputmode="numeric" aria-label="Sistema">
+              <input class="mk-input" type="number" id="fleet-p" min="1" max="9" value="1" inputmode="numeric" aria-label="Posición">
+            </div>
+          </label>
+          <label class="field-inline"><span>Misión</span>
+            <select class="mk-select" id="fleet-mission">
+              <option value="attack">⚔ Ataque</option>
+              <option value="spy">🕵 Espionaje</option>
+              <option value="transport">📦 Transporte</option>
+              <option value="deploy">🔁 Despliegue</option>
+              <option value="colonize">🌍 Colonización</option>
+              <option value="recycle">♻ Reciclaje</option>
+              <option value="explore">🔭 Exploración</option>
+            </select>
+          </label>
+          <div id="fleet-mission-hint" class="muted" style="font-size:12px"></div>
+          <label class="field-inline"><span>Recursos a transportar</span>
+            <div class="cargo-inputs">
+              <input class="mk-input" type="number" id="cargo-iron" min="0" value="0" inputmode="numeric" placeholder="⛏">
+              <input class="mk-input" type="number" id="cargo-crystal" min="0" value="0" inputmode="numeric" placeholder="💎">
+              <input class="mk-input" type="number" id="cargo-deuterium" min="0" value="0" inputmode="numeric" placeholder="⚗">
+              <input class="mk-input" type="number" id="cargo-norio" min="0" value="0" inputmode="numeric" placeholder="⬢">
+            </div>
+          </label>
+          <div id="fleet-summary" class="fleet-summary"></div>
+          <button id="btn-send-fleet" type="button" class="mk-btn mk-btn-primary mk-btn-block" data-icon="send">ENVIAR FLOTA</button>
+        </div>
+      </div>
+      <div class="fleet-section"><h3>🛰 Flotas activas</h3><div id="fleet-active" class="fleet-active-list"></div></div>
+    </section>
+
+    <section class="view" id="view-galaxy">
+      <div class="view-head"><h2>Mapa galáctico</h2><p class="muted">3 galaxias · 30 sistemas · 270 posiciones</p></div>
+      <div class="galaxy-controls">
+        <label class="field-inline"><span>Galaxia</span>
+          <select class="mk-select" id="sel-galaxy"><option value="1">Galaxia 1</option><option value="2">Galaxia 2</option><option value="3">Galaxia 3</option></select>
+        </label>
+        <label class="field-inline"><span>Sistema</span><select class="mk-select" id="sel-system"></select></label>
+      </div>
+      <div class="solar-system"><div class="star" aria-hidden="true"></div><div id="orbit-list" class="orbit-list"></div></div>
+    </section>
+
+    <section class="view" id="view-moon">
+      <div class="view-head"><h2 id="moon-title">🌙 Luna</h2><p class="muted" id="moon-sub">—</p></div>
+      <div id="moon-content"></div>
+    </section>
+
+    <section class="view" id="view-alliance">
+      <div class="view-head"><h2>Alianza</h2><p class="muted">Forma alianzas con imperios IA y gestiona rangos.</p></div>
+      <div id="alliance-content"></div>
+    </section>
+
+    <section class="view" id="view-market">
+      <div class="view-head"><h2>Comercio galáctico</h2><p class="muted">Intercambia recursos con comerciantes IA.</p></div>
+      <div id="market-content"></div>
+    </section>
+
+    <section class="view" id="view-ranking">
+      <div class="view-head"><h2>Clasificación</h2><p class="muted">Rankings de todos los imperios.</p></div>
+      <div id="ranking-content"></div>
+    </section>
+
+    <section class="view" id="view-messages">
+      <div class="view-head"><h2>Mensajes</h2><p class="muted">Bandeja de entrada, enviados y reportes.</p></div>
+      <div class="msg-tabs">
+        <button class="mk-chip msg-tab active" data-tab="inbox" type="button">📥 Bandeja</button>
+        <button class="mk-chip msg-tab" data-tab="sent" type="button">📤 Enviados</button>
+        <button class="mk-chip msg-tab" data-tab="reports" type="button">📊 Reportes</button>
+      </div>
+      <div class="msg-toolbar">
+        <button id="btn-msg-clear-all" class="mk-btn mk-btn-soft mk-btn-sm" data-icon="trash" type="button">Vaciar bandeja</button>
+      </div>
+      <div id="msg-content"></div>
+    </section>
+
+    <section class="view" id="view-settings">
+      <div class="view-head"><h2>Configuración</h2></div>
+      <div class="mk-card settings-card">
+        <h3>Guardado</h3>
+        <p class="muted">Los datos se guardan automáticamente en IndexedDB (con respaldo en localStorage).</p>
+        <div class="settings-actions">
+          <button id="btn-export" class="mk-btn mk-btn-primary mk-btn-block" data-icon="download" type="button">Exportar partida (JSON)</button>
+          <button id="btn-import" class="mk-btn mk-btn-soft mk-btn-block" data-icon="upload" type="button">Importar partida</button>
+          <input type="file" id="file-import" accept="application/json" hidden>
+        </div>
+      </div>
+      <div class="mk-card settings-card">
+        <h3>Apariencia</h3>
+        <div class="mk-field">
+          <span class="mk-label">Tema de la interfaz (MobilKit)</span>
+          <div class="theme-chips">
+            <button type="button" class="mk-chip" data-mk-theme-set="dark">Dark</button>
+            <button type="button" class="mk-chip" data-mk-theme-set="midnight">Midnight</button>
+            <button type="button" class="mk-chip" data-mk-theme-set="aurora">Aurora</button>
+            <button type="button" class="mk-chip" data-mk-theme-set="ocean">Ocean</button>
+            <button type="button" class="mk-chip" data-mk-theme-set="forest">Forest</button>
+            <button type="button" class="mk-chip" data-mk-theme-set="sunset">Sunset</button>
+            <button type="button" class="mk-chip" data-mk-theme-set="neon">Neon</button>
+            <button type="button" class="mk-chip" data-mk-theme-set="light">Claro</button>
+          </div>
+        </div>
+        <label class="switch-row">
+          <span>Animaciones de fondo</span>
+          <span class="mk-switch"><input type="checkbox" id="chk-anim-bg" checked><span class="mk-switch-track"></span></span>
+        </label>
+        <label class="switch-row">
+          <span>Reducir movimiento</span>
+          <span class="mk-switch"><input type="checkbox" id="chk-reduce-motion"><span class="mk-switch-track"></span></span>
+        </label>
+      </div>
+      <div class="mk-card settings-card danger">
+        <h3>Zona peligrosa</h3>
+        <p class="muted">Reiniciar partida borrará el progreso del perfil actual.</p>
+        <button id="btn-reset" class="mk-btn mk-btn-danger mk-btn-block" data-icon="trash" type="button">Reiniciar partida</button>
+      </div>
+    </section>
+  </main>
+</section>
+
+<!-- ============================================================
+     PANEL LATERAL (MobilKit .mk-panel, fuera de las páginas)
+     ============================================================ -->
+<aside id="sidebar" class="mk-panel" aria-label="Menú principal">
+  <div class="sidebar-head">
+    <div class="sidebar-user">
+      <div id="sb-avatar" class="avatar avatar-sm"></div>
+      <div class="sidebar-user-info"><strong id="sb-name">—</strong><small id="sb-role">Comandante</small></div>
+      <button type="button" class="mk-btn mk-btn-icon mk-btn-sm mk-btn-glass" data-mk-theme-toggle data-icon="sun" aria-label="Cambiar tema"></button>
+    </div>
+  </div>
+  <ul class="menu mk-list">
+    <li><button data-view="overview" class="menu-item mk-list-item active" type="button">🏠 Visión general</button></li>
+    <li><button data-view="resources" class="menu-item mk-list-item" type="button">⛏ Recursos</button></li>
+    <li><button data-view="facilities" class="menu-item mk-list-item" type="button">🏗 Instalaciones</button></li>
+    <li><button data-view="research" class="menu-item mk-list-item" type="button">🔬 Investigaciones</button></li>
+    <li><button data-view="shipyard" class="menu-item mk-list-item" type="button">🚀 Astillero</button></li>
+    <li><button data-view="defenses" class="menu-item mk-list-item" type="button">🛡 Defensas</button></li>
+    <li><button data-view="fleet" class="menu-item mk-list-item" type="button">🛰 Flota</button></li>
+    <li><button data-view="galaxy" class="menu-item mk-list-item" type="button">🌌 Galaxia</button></li>
+    <li><button data-view="moon" class="menu-item mk-list-item" type="button">🌙 Luna</button></li>
+    <li><button data-view="alliance" class="menu-item mk-list-item" type="button">🤝 Alianza</button></li>
+    <li><button data-view="market" class="menu-item mk-list-item" type="button">💱 Comercio</button></li>
+    <li><button data-view="ranking" class="menu-item mk-list-item" type="button">🏆 Clasificación</button></li>
+    <li><button data-view="messages" class="menu-item mk-list-item" type="button">✉ Mensajes</button></li>
+    <li><button data-view="settings" class="menu-item mk-list-item" type="button">⚙ Configuración</button></li>
+  </ul>
+  <div class="sidebar-foot">
+    <div class="sidebar-autosave" data-icon="save" style="--mk-icon-size:15px;justify-content:center">Guardado automático activo</div>
+    <button id="btn-exit" class="mk-btn mk-btn-soft mk-btn-block" data-icon="logout" type="button">Salir al inicio</button>
+  </div>
+</aside>
+
+<!-- ============================================================
+     DIÁLOGOS (MobilKit .mk-dialog, fuera de las páginas)
+     ============================================================ -->
+<div id="planet-modal" class="mk-dialog" role="dialog" aria-modal="true" aria-labelledby="planet-modal-title">
+  <div class="mk-dialog-card">
+    <div class="modal-head">
+      <h3 class="mk-dialog-title" id="planet-modal-title">🪐 Seleccionar planeta activo</h3>
+      <button id="planet-modal-close" class="mk-btn mk-btn-icon mk-btn-sm mk-btn-soft" data-mk-close-dialog data-icon="close" aria-label="Cerrar" type="button"></button>
+    </div>
+    <div id="planet-modal-list" class="planet-modal-list"></div>
+  </div>
+</div>
+
+<div id="compose-modal" class="mk-dialog" role="dialog" aria-modal="true" aria-labelledby="compose-modal-title">
+  <div class="mk-dialog-card">
+    <div class="modal-head">
+      <h3 class="mk-dialog-title" id="compose-modal-title">✉ Nuevo mensaje</h3>
+      <button id="compose-modal-close" class="mk-btn mk-btn-icon mk-btn-sm mk-btn-soft" data-mk-close-dialog data-icon="close" aria-label="Cerrar" type="button"></button>
+    </div>
+    <label class="mk-field"><span class="mk-label">Para</span><select id="compose-to" class="mk-select"></select></label>
+    <label class="mk-field"><span class="mk-label">Asunto</span><input type="text" id="compose-subject" class="mk-input" maxlength="60" placeholder="Asunto del mensaje"></label>
+    <label class="mk-field"><span class="mk-label">Mensaje</span><textarea id="compose-body" class="mk-textarea" rows="5" maxlength="1000" placeholder="Escribe tu mensaje..."></textarea></label>
+    <button id="compose-send" class="mk-btn mk-btn-primary mk-btn-block" data-icon="send" type="button">Enviar mensaje</button>
+  </div>
+</div>
+
+<div id="view-msg-modal" class="mk-dialog" role="dialog" aria-modal="true" aria-labelledby="view-msg-title">
+  <div class="mk-dialog-card">
+    <div class="modal-head">
+      <h3 class="mk-dialog-title" id="view-msg-title">Mensaje</h3>
+      <button id="view-msg-close" class="mk-btn mk-btn-icon mk-btn-sm mk-btn-soft" data-mk-close-dialog data-icon="close" aria-label="Cerrar" type="button"></button>
+    </div>
+    <div id="view-msg-body"></div>
+  </div>
+</div>
+
+<div id="moon-name-modal" class="mk-dialog" role="dialog" aria-modal="true" aria-labelledby="moon-name-title">
+  <div class="mk-dialog-card">
+    <h3 class="mk-dialog-title" id="moon-name-title">🌙 ¡Nueva luna formada!</h3>
+    <p class="mk-dialog-text">Se ha formado una luna en <strong id="moon-name-coord">—</strong> con <strong id="moon-name-fields">—</strong> campos.</p>
+    <label class="mk-field" style="margin-top:16px"><span class="mk-label">Ponle un nombre a tu luna</span><input type="text" id="moon-name-input" class="mk-input" maxlength="24" placeholder="Ej: Selene"></label>
+    <button id="moon-name-confirm" class="mk-btn mk-btn-primary mk-btn-block" data-icon="check" type="button">Confirmar nombre</button>
+  </div>
+</div>
+
+<script src="js/mobilkit.min.js"></script>
+<script src="js/script.js"></script>
+</body>
+</html>
