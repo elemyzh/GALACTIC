@@ -42,7 +42,7 @@ function escapeHtml(s) {
 }
 
 const GALAXIES = 3, SYSTEMS = 10, POSITIONS = 9;
-const AI_COUNT = 12;
+const AI_COUNT = 4;
 
 const TEMP_TABLE = {
   1: { name: 'Extremadamente caliente', solarBonus: 0.35, deutBonus: -0.25, color: '#ff6a3d' },
@@ -57,158 +57,132 @@ const TEMP_TABLE = {
 };
 const FIELD_RANGES = { 1:[300,400], 2:[350,450], 3:[500,650], 4:[550,700], 5:[550,700], 6:[500,650], 7:[400,500], 8:[350,450], 9:[300,400] };
 const RESOURCES = ['iron','crystal','deuterium','norio'];
-const RES_META = { iron:{icon:'⛏'}, crystal:{icon:'💎'}, deuterium:{icon:'⚗'}, norio:{icon:'⬢'} };
+const RES_META = { iron:{icon:'⛏'}, crystal:{icon:'💎'}, deuterium:{icon:'⚗'}, norio:{icon:'⬢'}, matter:{icon:'🌑'}, energy:{icon:'⚡'} };
 
 const BUILDINGS = {
-  iron: { key:'iron', category:'mine', name:'Mina de Hierro', icon:'⛏', desc:'Extrae hierro.', baseCost:{iron:60,crystal:15}, baseProd:1500, baseEnergy:10, growth:1.35, tempAffinity:'neutral' },
-  crystal: { key:'crystal', category:'mine', name:'Mina de Cristal', icon:'💎', desc:'Extrae cristal.', baseCost:{iron:48,crystal:24}, baseProd:1000, baseEnergy:10, growth:1.35, tempAffinity:'neutral' },
-  deuterium: { key:'deuterium', category:'mine', name:'Mina de Deuterio', icon:'⚗', desc:'Extrae deuterio.', baseCost:{iron:225,crystal:75}, baseProd:600, baseEnergy:20, growth:1.35, tempAffinity:'cold' },
-  norio: { key:'norio', category:'mine', name:'Mina de Norio', icon:'⬢', desc:'Extrae norio.', baseCost:{iron:500,crystal:300,deuterium:100}, baseProd:300, baseEnergy:35, growth:1.35, tempAffinity:'neutral' },
-  solar: { key:'solar', category:'energy', name:'Planta Solar', icon:'⚡', desc:'Genera energía.', baseCost:{iron:75,crystal:30}, baseProd:1250, baseEnergy:0, growth:1.35, tempAffinity:'hot' },
-  store_iron: { key:'store_iron', category:'storage', name:'Depósito de Hierro', icon:'🏛', desc:'Aumenta capacidad de hierro.', baseCost:{iron:200,crystal:100}, storageResource:'iron', baseStorage:50000, growth:1.5, req:{} },
-  store_crystal: { key:'store_crystal', category:'storage', name:'Depósito de Cristal', icon:'🏛', desc:'Aumenta capacidad de cristal.', baseCost:{iron:200,crystal:100}, storageResource:'crystal', baseStorage:50000, growth:1.5, req:{} },
-  store_deuterium: { key:'store_deuterium', category:'storage', name:'Depósito de Deuterio', icon:'🏛', desc:'Aumenta capacidad de deuterio.', baseCost:{iron:400,crystal:200}, storageResource:'deuterium', baseStorage:30000, growth:1.5, req:{} },
-  store_norio: { key:'store_norio', category:'storage', name:'Depósito de Norio', icon:'🏛', desc:'Aumenta capacidad de norio.', baseCost:{iron:800,crystal:400,deuterium:200}, storageResource:'norio', baseStorage:10000, growth:1.5, req:{} },
-  lab: { key:'lab', category:'facility', name:'Laboratorio', icon:'🔬', desc:'Investiga tecnologías.', baseCost:{iron:200,crystal:400,deuterium:200}, growth:1.5, req:{} },
-  factory: { key:'factory', category:'facility', name:'Fábrica de Naves', icon:'🏭', desc:'Fabrica naves.', baseCost:{iron:400,crystal:200,deuterium:100}, growth:1.5, req:{lab:1} },
-  shipyard: { key:'shipyard', category:'facility', name:'Astillero Avanzado', icon:'🛠', desc:'Naves avanzadas.', baseCost:{iron:1500,crystal:800,deuterium:400,norio:100}, growth:1.6, req:{factory:3,lab:3} },
-  defense_center: { key:'defense_center', category:'facility', name:'Centro de Defensa', icon:'🛡', desc:'Construye defensas.', baseCost:{iron:300,crystal:150,deuterium:50}, growth:1.5, req:{factory:1} },
-  comm_center: { key:'comm_center', category:'facility', name:'Centro de Comunicaciones', icon:'📡', desc:'Mejora radar.', baseCost:{iron:600,crystal:400,deuterium:200}, growth:1.5, req:{lab:2} },
-  terraform: { key:'terraform', category:'facility', name:'Terraformación', icon:'🌍', desc:'+10 campos/nivel.', baseCost:{iron:2000,crystal:1500,deuterium:800,norio:200}, growth:1.7, req:{lab:4} }
+  "iron": { key:"iron", wikiId:1, name:"Mina de Niobio", img:"assets/img/1.png", desc:"El Niobio es un metal dúctil, gris brillante y muy resistente al calor, este tipo de metal es muy abundante en tu planeta y lo usarás como materia prima, es excelente para la elaboración de estructuras resistentes a altas temperaturas como para cascos blindados. Para la extracción de éste elemento es necesario una mina con potentes motores, la mina de Niobio te ayudará en esta labor. El niobio es el material más barato disponible y requiere poca energía para su recolección, pero se usa mucho más frecuentemente que el resto de los recursos. Se encuentra en profundidad, debajo de la superficie, lo que conduce a minas cada vez más profundas que necesitan más energía para funcionar.", category:"mine", icon:"⛏", baseProd:1500, baseEnergy:10, tempAffinity:"neutral", baseCost:{"iron":60,"crystal":15}, growth:1.5 },
+  "crystal": { key:"crystal", wikiId:2, name:"Mina de Germanio", img:"assets/img/2.png", desc:"El Germanio es un metaloide sólido duro, variante de la familia de los cristales, de color blanco azulado lustroso, quebradizo, que conserva el brillo a temperaturas ordinarias, es un recurso abundante en tu planeta y lo usarás como materia prima, es excelente para la construcción de circuitos electrónicos y ciertas aleaciones. Para la extracción de éste elemento es necesario una mina con potentes motores, la mina de Germanio te ayudará en esta labor. Comparado con el proceso de producción del niobio, el proceso de conversión de estructuras cristalinas en cristales industriales, requiere aproximadamente el doble de energía; por lo que el germanio es más caro al comerciar. Cada nave y edificio necesita una cierta cantidad de cristales, pero los apropiados son muy escasos y se encuentran en grandes profundidades. Las minas necesarias para recolectarlos, por ello, se vuelven más caras al alcanzar mayores profundidades, pero, ciertamente, proveen de más cristales que minas menos profundas.", category:"mine", icon:"💎", baseProd:1000, baseEnergy:10, tempAffinity:"neutral", baseCost:{"iron":48,"crystal":24}, growth:1.6 },
+  "deuterium": { key:"deuterium", wikiId:3, name:"Sintetizador de Deuterio", img:"assets/img/3.png", desc:"El Deuterio es un isótopo de Hidrógeno y está presente en las aguas de tu planeta. Es excelente para ser utilizado como combustible para naves y algunas estructuras que necesiten quemar combustible. Es una sustancia un poco escasa, y por ello, relativamente cara. El sintetizador de deuterio funciona con energía solar y deben instalarse en el mar profundo que es en donde más abunda el Deuterio. Debido a su peso molecular, mejorar el sintetizador de deuterio, permite la recolección de este recurso.", category:"mine", icon:"⚗", baseProd:600, baseEnergy:20, tempAffinity:"cold", baseCost:{"iron":225,"crystal":75}, growth:1.5 },
+  "solar": { key:"solar", wikiId:4, name:"Planta de Energía Solar", img:"assets/img/4.png", desc:"Para proporcionar la energía necesaria para el funcionamiento de los edificios, se requieren enormes plantas de energía. Una planta solar es una forma de crear energía, puesto que utiliza semiconductores de celulas fotovoltaicas, que convierten los fotones en corriente electrica. Cuanto más se mejore la planta solar, mayor será el area para convertir la luz solar en energía y por tanto mayor será la generada. Las plantas de energía solar son la espina dorsal de cualquier infraestructura planetaria.", category:"energy", icon:"⚡", baseProd:1250, tempAffinity:"hot", baseCost:{"iron":75,"crystal":30}, growth:1.5 },
+  "university": { key:"university", wikiId:6, name:"Universidad", img:"assets/img/6.png", desc:"Las universidad es una estructura civil en donde se preparan cientificos para tu imperio, mientras mayor sea el nivel, más cientificos capacitados podrán colaborar con el desarrollo delas investigaciones en tu imperio. Cada nivel de la universidad reduce el tiempo de investigación en un 8%.", category:"facility", icon:"🎓", energyUse:5, baseCost:{"iron":100000000,"crystal":50000000,"deuterium":25000000}, growth:2.2, req:{"robot_factory":20,"nanobots":4,"lab":22,"computer":12,"network":3} },
+  "norio": { key:"norio", wikiId:7, name:"Mina de Norio", img:"assets/img/7.png", desc:"El Norio es un elemento que abunda en tu planeta, se extrae desde muy cerca del núcleo del planeta y es un elemento con propiedades muy útiles, es de la familia de los Semi Cristales ya que posee la resistencia al calor de un metal y es muy buen conductor de electricidad. La Mina de Norio es lo suficientemente sofisticada como para llegar hacia los bordes del núcleo de tu planeta y extraer éste elemento.", category:"mine", icon:"⬢", baseProd:300, baseEnergy:35, tempAffinity:"neutral", baseCost:{"iron":500,"crystal":150}, growth:1.5 },
+  "energy_plant": { key:"energy_plant", wikiId:12, name:"Planta de Energía", img:"assets/img/12.png", desc:"En una planta de energía nuclear, los núcleos de hidrógeno son fusionados en núcleos de helio bajo una enorme temperatura y presión, despidiendo tremendas cantidades de energía. Por cada gramo de Deuterio consumido se pueden producir hasta 41,32*10^-13 Julios de energía; con 1 gramo eres capaz de producir 172MWh de energía.", category:"energy", icon:"⚡", baseProd:4000, deutUse:30, baseCost:{"iron":900,"crystal":360,"deuterium":180}, growth:1.8, req:{"deuterium":5,"energy":3} },
+  "robot_factory": { key:"robot_factory", wikiId:14, name:"Fábrica de Robots", img:"assets/img/14.png", desc:"Las fábricas de robots proporcionan unidades baratas y de fácil construcción que pueden ser usadas para mejorar o construir cualquier estructura planetaria. Cada nivel de mejora de la fábrica aumenta la eficiencia y el numero de unidades robóticas que ayudan en la construcción de estructuras planetarias.", category:"facility", icon:"🤖", energyUse:8, baseCost:{"iron":400,"crystal":120,"deuterium":200}, growth:2 },
+  "nanobots": { key:"nanobots", wikiId:15, name:"Fábrica de Nanobots", img:"assets/img/15.png", desc:"Los nanobots son realmente unidades robóticas minúsculas, con un tamaño medio de apenas unos pocos nanómetros. Estos microbios mecánicos son conectados en red y programados para una tarea de construcción, ofrecen una velocidad de producción anteriormente desconocida. Los nanobots operan en niveles moleculares, y son inmensamente útiles para construir naves, puesto que permanecen como parte de su estructura y de esta forma sus capacidades de reparación pueden ser usadas para el control de daño y reparar lo que fuera necesario si consiguen suficiente energía y recursos, cada actualización disminuye significativamente el tiempo de producción para las estructuras, naves y estructuras defensivas.", category:"facility", icon:"🧬", energyUse:12, baseCost:{"iron":1000000,"crystal":500000,"deuterium":100000}, growth:2, req:{"robot_factory":10,"computer":10} },
+  "hangar": { key:"hangar", wikiId:21, name:"Hangar", img:"assets/img/21.png", desc:"El hangar planetario es responsable de la construcción de naves espaciales y sistemas de defensa. Según va aumentando, puede producir una mayor variedad de naves a velocidades más altas. Si además existe una fábrica de nanobots en el planeta, la velocidad a la que se completan las unidades, aumenta considerablemente.", category:"facility", icon:"🏭", energyUse:8, baseCost:{"iron":400,"crystal":200,"deuterium":100}, growth:2, req:{"robot_factory":2} },
+  "store_iron": { key:"store_iron", wikiId:22, name:"Almacén de Niobio", img:"assets/img/22.png", desc:"Bodegas enormes para almacenar el niobio sin procesar. Mientras más grande sea el almacen, más aumentará la capacidad de almacenaje del planeta. La recolección de Niobio se detendrá cuando el almacen este lleno.", category:"storage", icon:"🏛", storageResource:"iron", baseStorage:50000, baseCost:{"iron":2000}, growth:2 },
+  "store_crystal": { key:"store_crystal", wikiId:23, name:"Almacén de Germanio", img:"assets/img/23.png", desc:"Bodegas enormes para almacenar germanio sin procesar. Mientras más grande sea el almacen, más aumentará la capacidad de almacenaje. La recolección de Germanio se detendrá cuando el almacen este lleno.", category:"storage", icon:"🏛", storageResource:"crystal", baseStorage:50000, baseCost:{"iron":2000,"crystal":1000}, growth:2 },
+  "store_deuterium": { key:"store_deuterium", wikiId:24, name:"Almacén de Deuterio", img:"assets/img/24.png", desc:"Contenedores enormes para almacenar deuterio. Los contenedores se encuentran a menudo cerca del hangar. Los contenedores grandes son capaces de almacenar más deuterio. La recolección de deuterio se detendrá cuando el contenedor este lleno.", category:"storage", icon:"🏛", storageResource:"deuterium", baseStorage:30000, baseCost:{"iron":2000,"crystal":2000}, growth:2 },
+  "store_norio": { key:"store_norio", wikiId:25, name:"Almacén de Norio", img:"assets/img/25.png", desc:"Bodegas enormes para almacenar norio sin procesar. Mientras más grande sea el almacen, más aumentará la capacidad de almacenaje. La recolección de norio se detendrá cuando el almacen este lleno.", category:"storage", icon:"🏛", storageResource:"norio", baseStorage:10000, baseCost:{"iron":1000,"crystal":3000}, growth:2 },
+  "lab": { key:"lab", wikiId:31, name:"Laboratorio de Investigación", img:"assets/img/31.png", desc:"Para poder investigar en nuevas áreas de una tecnología, se necesita un laboratorio de investigación planetario. El nivel de mejoras de ese laboratorio, no solo incrementa la velocidad a la que se descubren nuevas tecnologías, sino que tambien abre nuevos campos para investigar. Para conducir una investigación en el menor tiempo posible, todos los científicos del imperio son enviados al planeta donde se inició el trabajo de investigación. En cuanto el trabajo se haya completado, volverán a sus planetas y llevarán con ellos la nueva tecnología descubierta. De este modo, el conocimiento sobre nuevas tecnologías puede ser fácilmente divulgado a traves del imperio. Cada nivel reduce el tiempo de las investigaciones.", category:"facility", icon:"🔬", energyUse:5, baseCost:{"iron":200,"crystal":400,"deuterium":200}, growth:2 },
+  "terraform": { key:"terraform", wikiId:33, name:"Terraformer", img:"assets/img/33.png", desc:"La pregunta sobre cómo disponer de más espacio para las estructuras en los planetas surgió durante el proceso de crecimiento de las infraestructuras de los mismos a traves de las galaxias. Los metodos de construcción e ingenería tradicional eran insuficientes debido a la enorme necesidad de espacio edificable. Un pequeño grupo de físicos de alta energía y nanotecnicos finalmente encontraron una solución: el Terraforming.", category:"facility", icon:"🌍", energyUse:5, fieldsPerLevel:7, baseCost:{"crystal":50000,"deuterium":100000}, growth:2, req:{"nanobots":1,"energy":12} },
+  "embassy": { key:"embassy", wikiId:34, name:"Embajada", img:"assets/img/34.png", desc:"La embajada es útil para mantenerte en contacto político con los planetas de tus aliados. Ofrece la posibilidad de repostar a las flotas aliadas que esten estacionadas en la órbita ayudando a defender. Cada mejora del depósito de alianza permite proveer de 10.000 unidades adicionales de deuterio, por hora, a las flotas estacionadas en la órbita.", category:"facility", icon:"🏛", energyUse:5, baseCost:{"iron":20000,"crystal":40000}, growth:2 },
+  "silo": { key:"silo", wikiId:44, name:"Silo", img:"assets/img/44.png", desc:"El silo es un lugar de almacenamiento y lanzamiento de misiles planetarios. Por cada nivel de tu silo, tienes espacio para 5 misiles interplanetarios o 10 misiles de intercepción. Es posible mezclar los tipos de misil; 1 interplanetario usa el espacio equivalente a 2 de intercepción.", category:"facility", icon:"🚀", energyUse:2, baseCost:{"iron":20000,"crystal":20000,"deuterium":1000}, growth:2, req:{"hangar":1} },
 };
 
 const MOON_BUILDINGS = {
-  lunar_base: { key:'lunar_base', name:'Base Lunar', icon:'🌕', desc:'Estructura base de la luna. Cada nivel añade +5 campos lunares.', baseCost:{iron:2000,crystal:1000,deuterium:500}, growth:1.6, req:{} },
-  robot_factory: { key:'robot_factory', name:'Fábrica de Robots', icon:'🤖', desc:'Acelera las construcciones lunares.', baseCost:{iron:4000,crystal:2000,deuterium:1000}, growth:1.6, req:{lunar_base:1} },
-  lunar_shipyard: { key:'lunar_shipyard', name:'Astillero Lunar', icon:'🛠', desc:'Fabrica naves en la luna.', baseCost:{iron:8000,crystal:4000,deuterium:2000,norio:100}, growth:1.6, req:{lunar_base:2,robot_factory:2} },
-  jump_gate: { key:'jump_gate', name:'Puerta de Salto', icon:'🌀', desc:'Permite teletransportar flotas a otras lunas tuyas.', baseCost:{iron:20000,crystal:40000,deuterium:20000,norio:2000}, growth:1.8, req:{lunar_base:4,lunar_shipyard:3} },
-  phalanx: { key:'phalanx', name:'Sensor Fásico', icon:'📡', desc:'Detecta flotas enemigas que se acercan.', baseCost:{iron:20000,crystal:40000,deuterium:20000,norio:2000}, growth:1.8, req:{lunar_base:4} },
-  lunar_terraform: { key:'lunar_terraform', name:'Terraformación Lunar', icon:'🌙', desc:'+10 campos lunares por nivel.', baseCost:{iron:10000,crystal:5000,deuterium:3000,norio:1000}, growth:1.9, req:{lunar_base:1} }
+  "lunar_base": { key:"lunar_base", wikiId:41, name:"Base Lunar", img:"assets/img/41.png", desc:"Dado que la luna no tiene atmósfera, se necesita una base lunar para generar espacio habitable. La base lunar no solo provee el oxígeno necesario, tambien la gravedad artificial, temperatura y protección necesarias. Cuanto más se mejore la base lunar, mayor es el área para construir estructuras. Cada nivel de la base lunar proporciona 3 campos lunares, hasta que la luna este totalmente llena.", icon:"🌕", energyUse:5, baseCost:{"iron":20000,"crystal":40000,"deuterium":20000}, growth:2 },
+  "phalanx": { key:"phalanx", wikiId:42, name:"Sensor Phalanx", img:"assets/img/42.png", desc:"Una cadena de sensores de alta resolución se usa para escanear un enorme espectro de frecuencia. Las unidades de proceso paralelo masivo analizan entonces las señales recibidas para detectar incluso la más mínima anomalía en la frecuencia o fortalecimiento, para detectar maniobras de flotas en imperios distantes. Debido a la complejidad del sistema, cada escaneo necesita una cantidad moderada de deuterio para proporcionar la energía necesaria.", icon:"📡", energyUse:15, baseCost:{"iron":20000,"crystal":40000,"deuterium":20000}, growth:2, req:{"lunar_base":1} },
+  "jump_gate": { key:"jump_gate", wikiId:43, name:"Salto Cuántico", img:"assets/img/43.png", desc:"El Salto cuántico es un sistema de transceptores gigante capaz de enviar incluso las flotas más grandes a otro Salto cuántico en cualquier lugar del universo sin perdida de tiempo. Este transmisor no necesita Deuterio, pero ha de pasar 1 hora entre dos saltos, de lo contrario se sobrecalentaría. Transportar recursos a traves del salto no es posible. Toda la acción requiere tecnología muy desarrollada.", icon:"🌀", energyUse:30, baseCost:{"iron":2000000,"crystal":4000000,"deuterium":2000000}, growth:2, req:{"lunar_base":1,"hyperspace":7} },
 };
+
+const RESEARCH = {
+  "espionage": { key:"espionage", wikiId:106, name:"Espionaje", img:"assets/img/106.png", desc:"La tecnología de espionaje es un avance en la tecnología de sensores. Cuanto más avanzada está la tecnología más informarción puedes obtener sobre un planeta enemigo. Las diferencias entre tu nivel de espionaje y el nivel de espionaje de tu oponente es crucial para las sondas. Contra más nivel de espionaje tengas más información obtendrás de tus enemigos y menos lo harán ellos de ti. Además tendrás menos posibilidades que descubran tus sondas y tu tendrás más de descubrir las suyas.", icon:"🕵", maxLevel:255, baseCost:{"iron":200,"crystal":1000,"deuterium":200,"norio":100}, growth:2, req:{"lab":3} },
+  "computer": { key:"computer", wikiId:108, name:"Computación", img:"assets/img/108.png", desc:"El desarrollo de tecnología computacional es indispensable para elaborar maquinas inteligentes cada vez mejores, el desarrollo de esta tecnología decide en gran parte a que nivel estará la tecnología de tu imperio frente a otros. Cuanto más elevado sea el nivel de tecnología de computación, más flotas podrás controlar simultaneamente. Cada nivel adicional de esta tecnologia, aumenta el numero de flotas en 1.", icon:"💻", maxLevel:255, baseCost:{"iron":100,"crystal":400,"deuterium":600}, growth:2, req:{"lab":1} },
+  "military": { key:"military", wikiId:109, name:"Militar", img:"assets/img/109.png", desc:"El desarrollo de la tecnología militar es necesario para el desarrollo de armas cada vez mas potentes, las cuales serán de provecho en armamento para naves y estructura defensiva. Esta tecnología juega un papel importante en los tiempos de guerra. Este tipo de tecnología incrementa la eficiencia de tus sistemas de armamento. Cada mejora de la tecnología militar añade un 10% de potencia a la base de daño de cualquier arma disponible.", icon:"⚔", maxLevel:255, baseCost:{"iron":800,"crystal":200}, growth:2, req:{"lab":4} },
+  "shield": { key:"shield", wikiId:110, name:"Defensa", img:"assets/img/110.png", desc:"Al mejorar la tecnología de defensas, mejoras las posibilidades del desarrollo de defensas planetarias cada vez más exactas y elaboradas, mejores escudos para naves y mejor resistencia en los ataques. Se usa para generar un escudo de partículas protectoras alrededor de tus estructuras. Cada nivel de esta tecnología aumenta el escudo efectivo en un 10% (basado en el nivel de una estructura dada).", icon:"🛡", maxLevel:255, baseCost:{"iron":200,"crystal":600}, growth:2, req:{"lab":6,"energy":3} },
+  "armor": { key:"armor", wikiId:111, name:"Blindaje", img:"assets/img/111.png", desc:"Las aleaciones complicadas son responsables del aumento del blindaje de las naves. Para una aleación que se ha demostrado ser efectiva, la estructura molecular puede ser alterada para manipular el comportamiento en situación de combate y para incorporar los últimos descubrimientos tecnológicos. Las aleaciones altamente sofisticadas ayudan a incrementar el blindaje de una nave añadiendo el 10% de su fuerza en cada nivel a la fuerza base.", icon:"🪨", maxLevel:255, baseCost:{"iron":1000}, growth:2, req:{"lab":2} },
+  "energy": { key:"energy", wikiId:113, name:"Energía", img:"assets/img/113.png", desc:"La tecnología de energía se ocupa del conocimiento y refinamiento de las fuentes de energía, soluciones de almacenamiento, y tecnologías que proporcionan la cosa más básica hoy en día. Entendiendo la tecnología de diferentes tipos de energía, muchas investigaciones nuevas y avanzadas pueden ser adaptadas. La tecnología de energía es de gran importancia para un laboratorio de investigación moderno.", icon:"⚡", maxLevel:255, baseCost:{"iron":100,"crystal":800,"deuterium":400,"norio":50}, growth:2, req:{"lab":1} },
+  "hyperspace": { key:"hyperspace", wikiId:114, name:"Hiperespacio", img:"assets/img/114.png", desc:"Incorporando la cuarta y quinta dimensión en la tecnología de propulsión, se puede disponer de un nuevo tipo de motor; que es más eficiente y usa menos combustible que los convencionales.", icon:"🌌", maxLevel:255, baseCost:{"iron":100,"crystal":4000,"deuterium":2000}, growth:2, req:{"lab":7,"shield":5,"energy":5} },
+  "combustion": { key:"combustion", wikiId:115, name:"Motores de Combustión", img:"assets/img/115.png", desc:"Ejecutar investigaciones en esta tecnología proporciona motores de combustión siempre más rapido, aunque cada nivel aumenta solamente la velocidad en un 10% de la velocidad base de una nave dada. Los motores de combustión pertenecen a los más antiguos en funcionamiento y se basan en la repulsión. Las partículas son aceleradas y abandonan el motor generando una fuerza de repuslión que mueve la nave en la dirección opuesta.", icon:"🔥", maxLevel:255, baseCost:{"iron":400,"crystal":100,"deuterium":600,"norio":200}, growth:2, req:{"lab":1,"energy":1} },
+  "impulse": { key:"impulse", wikiId:117, name:"Motores de Impulso", img:"assets/img/117.png", desc:"El sistema del motor de impulso se basa en el principio de la repulsión de partículas. La materia repelida es basura generada por el reactor de fusión usado para proporcionar la energía necesaria para este tipo de motor de propulsión.", icon:"💫", maxLevel:255, baseCost:{"iron":2000,"crystal":4000,"deuterium":600,"norio":500}, growth:2, req:{"lab":2,"energy":1} },
+  "hyperdrive": { key:"hyperdrive", wikiId:118, name:"Propulsores Hiperespaciales", img:"assets/img/118.png", desc:"Los motores de hiperespacio permiten entrar al mismo a traves de una ventana hiperespacial para reducir drásticamente el tiempo de viaje. El hiperespacio es un espacio alternativo con más de 3 dimensiones. A traves de la curvatura del espacio-tiempo en el entorno inmediato de las naves viajantes, el espacio se comprime hasta tal grado que las distancias más grandes pueden ser cubiertas en un corto período de tiempo.", icon:"🚀", maxLevel:255, baseCost:{"iron":10000,"crystal":20000,"deuterium":6000,"norio":5000}, growth:2, req:{"lab":7,"hyperspace":3} },
+  "laser": { key:"laser", wikiId:120, name:"Láser", img:"assets/img/120.png", desc:"La Tecnología láser es un importante conocimiento; conduce a la luz monocromática firmemente enfocada sobre un objetivo. El daño puede ser ligero o moderado dependiendo de la potencia del rayo... El láser (amplificación de luz por emisión estimulada de radiación), es un rayo de fotones monocromático coherente con excelentes capacidades de enfoque.", icon:"🔴", maxLevel:255, baseCost:{"iron":200,"crystal":100}, growth:2, req:{"lab":1,"energy":2} },
+  "ion": { key:"ion", wikiId:121, name:"Iónica", img:"assets/img/121.png", desc:"La tecnología iónica enfoca un rayo de iones acelerados en un objetivo, lo que puede provocar un gran daño debido a su naturaleza de electrones cargados de energía. Los rayos iónicos son superiores a los rayos láser, pero requieren un mayor coste de investigación.", icon:"🔵", maxLevel:255, baseCost:{"iron":1000,"crystal":300,"deuterium":100}, growth:2, req:{"lab":4,"energy":4,"laser":5} },
+  "plasma": { key:"plasma", wikiId:122, name:"Plasma", img:"assets/img/122.png", desc:"Las armas de plasma son incluso más peligrosas que cualquier otro sistema de armamento conocido, debido a la naturaleza agresiva del plasma. Es uno de los cuatro estados de la materia (sólido, líquido, gas, plasma), y consiste en un numero igual de partículas de gas cargadas positiva y negativamente.", icon:"🟣", maxLevel:255, baseCost:{"iron":2000,"crystal":4000,"deuterium":1000}, growth:2, req:{"lab":5,"energy":8,"laser":10,"ion":5} },
+  "network": { key:"network", wikiId:123, name:"Redes Intergalácticas", img:"assets/img/123.png", desc:"Los científicos de tus planetas pueden comunicarse entre ellos a traves de esta red. Con cada nivel investigado, uno de tus laboratorios de investigación del nivel más alto, será enlazado a la red. Sus niveles se añadirán cuando la red se establezca.", icon:"🌐", maxLevel:255, baseCost:{"iron":240000,"crystal":400000,"deuterium":160000}, growth:2, req:{"lab":10,"computer":8,"hyperspace":8} },
+  "expedition": { key:"expedition", wikiId:124, name:"Expedición", img:"assets/img/124.png", desc:"La Expedición incluye diversas tecnologías de exploración y permite dotar a las naves espaciales de diferentes tamaños con un módulo de investigación. Estos incluyen una base de datos y un laboratorio móvil completamente equipado.", icon:"🔭", maxLevel:255, baseCost:{"iron":4000,"crystal":8000,"deuterium":4000}, growth:2, req:{"lab":3,"espionage":3,"impulse":3} },
+  "metal_prod": { key:"metal_prod", wikiId:131, name:"Producción de Metales", img:"assets/img/131.png", desc:"Se sabe que la materia prima algún día se acabará, esta tecnología desarrolla mejores formas de extracción de metales y a su vez mejora el procesamiento de los metales. Aumenta la producción de la mina de niobio en 2%", icon:"⛏", maxLevel:255, baseCost:{"iron":750,"crystal":500,"deuterium":250,"norio":300}, growth:2, req:{"lab":8,"energy":5} },
+  "crystal_prod": { key:"crystal_prod", wikiId:132, name:"Producción de Cristales", img:"assets/img/132.png", desc:"Se sabe que la materia prima algún día se acabará, esta tecnología desarrolla mejores formas de extracción de cristales y a su vez mejora el procesamiento de los cristales. Aumenta la producción de la mina de germanio en 2%", icon:"💎", maxLevel:255, baseCost:{"iron":1000,"crystal":750,"deuterium":500,"norio":600}, growth:2, req:{"lab":8,"energy":5} },
+  "hydrogen_prod": { key:"hydrogen_prod", wikiId:133, name:"Producción de Hidrógenos", img:"assets/img/133.png", desc:"Solamente el 0.015% de las aguas de tu planeta contiene Deuterio, con el desarrollo de esta tecnología incrementas el aprovechamiento de esta materia prima. Aumenta la producción del sintetizador de deuterio en 2%", icon:"⚗", maxLevel:255, baseCost:{"iron":1250,"crystal":1000,"deuterium":750}, growth:2, req:{"lab":8,"energy":5} },
+  "matter": { key:"matter", wikiId:134, name:"Manipulación de la Materia", img:"assets/img/134.png", desc:"La materia oscura es un recurso demasiado caro, y aquel que lo posea en grandes cantidades será millonario. Pero su conservación necesita de tecnología de punta, con esta tecnología desarrollarás métodos de extracción de materia oscura en la luna y mejorarás los métodos ya existentes para su mantenimiento y almacenamiento.", icon:"🌑", maxLevel:5, baseCost:{"iron":100,"crystal":50000,"deuterium":40000}, growth:2, req:{"lab":13,"energy":9} },
+  "semicrystal_prod": { key:"semicrystal_prod", wikiId:135, name:"Producción de Semi Cristales", img:"assets/img/135.png", desc:"Es dificil llegar cerca del núcleo del planeta y luego conservar el Norio recolectado hasta la superficie, el Norio se extrae desde las profundidades en estado líquido y cuando llega a la superficie se vuelve sólido. Gran parte de este se pierde en éste proceso, con el desarrollo de esta tecnología se evita en lo posible esas perdidas. Aumenta la producción de la mina de norio en 2%", icon:"⬢", maxLevel:255, baseCost:{"iron":1000,"crystal":850,"deuterium":610}, growth:2, req:{"lab":8,"energy":5} },
+  "graviton": { key:"graviton", wikiId:199, name:"Tecnología de Gravitón", img:"assets/img/199.png", desc:"Un gravitón es una partícula elemental responsable de los efectos de la gravedad. Es su propia antipartícula, tiene masa cero y carece de carga, tambien posee un giro de 2. A traves del disparo de partículas concentradas de gravitón se genera un campo gravitacional artificial con suficiente potencia y poder de atracción para destruir no solo naves, sino lunas enteras.", icon:"🕳", maxLevel:255, baseCost:{"energy":300000}, growth:3, req:{"lab":12} },
+  "colonization": { key:"colonization", wikiId:null, name:"Colonización", icon:"🚀", desc:"Permite colonizar planetas deshabitados y aumenta el máximo de planetas en +1 por nivel.", baseCost:{"iron":4000,"crystal":8000,"deuterium":4000}, growth:2, req:{"lab":3,"impulse":1}, maxLevel:255 },
+};
+
+const SHIPS = {
+  "carguero_pequeño": { key:"carguero_pequeño", wikiId:202, name:"Fragatas Pequeñas", img:"assets/img/202.png", desc:"Las fragatas pequeñas son ágiles naves con un tamaño aproximado para 5 personas y con almacenes lo suficientemente grande como para transportar recursos de un planeta a otro.", icon:"📦", category:"transport", time:20, attack:5, shield:10, armor:800, speed:5000, speedImproved:10000, cargo:5000, fuel:10, fuelImproved:20, motorText:"Combustión / Impulso 5+", engine:"combustion", cost:{"iron":4000,"crystal":4000}, req:{"hangar":2,"combustion":2}, rf:{"satelite_solar":5,"sonda_espionaje":5} },
+  "carguero_grande": { key:"carguero_grande", wikiId:203, name:"Fragatas Medianas", img:"assets/img/203.png", desc:"Las frafatas medianas son una version mejorada de las pequeñas, tienen un tamaño aproximado para 10 personas y almacenes mucho más grandes y aprovechables, su sistema de propulsión está mejorado para los viajes más largos.", icon:"📦", category:"transport", time:45, attack:5, shield:25, armor:1600, speed:7500, speedImproved:undefined, cargo:25000, fuel:50, fuelImproved:undefined, motorText:"Combustión", engine:"combustion", cost:{"iron":8000,"crystal":8000}, req:{"hangar":4,"combustion":6}, rf:{"satelite_solar":5,"sonda_espionaje":5} },
+  "cazador_ligero": { key:"cazador_ligero", wikiId:204, name:"Cazadores Ligeros", img:"assets/img/204.png", desc:"El cazador ligero es una nave maniobrable que puedes encontrar en casi cualquier planeta. El coste no es particularmente alto, pero asimismo el escudo y la capacidad de carga son muy bajas. Tienen un tamaño aproximado para 2 personas, un piloto y el co-piloto, son naves de asalto pequeñas cargadas de armas para dañar naves de poco escudo.", icon:"🛩", category:"military", time:15, attack:50, shield:10, armor:700, speed:12500, speedImproved:undefined, cargo:50, fuel:20, fuelImproved:undefined, motorText:"Combustión", engine:"combustion", cost:{"iron":5000,"crystal":2000}, req:{"hangar":1,"combustion":1}, rf:{"satelite_solar":5,"sonda_espionaje":5,"carguero_pequeño":2} },
+  "cazador_pesado": { key:"cazador_pesado", wikiId:205, name:"Cazadores Pesados", img:"assets/img/205.png", desc:"Durante el progreso del cazador ligero, los investigadores llegaron al punto en el que la tecnología convencional alcanzaba su límite. Para proporcionar más agilidad al nuevo cazador, se uso en primer momento un potente motor de impulso. El cazador pesado es la evolución lógica del ligero, ofrece escudos reforzados y una mayor potencia de ataque, su sistema de propulsión también mejora pero su tamaño se mantiene.", icon:"✈", category:"military", time:25, attack:150, shield:25, armor:1400, speed:10000, speedImproved:15000, cargo:100, fuel:75, fuelImproved:undefined, motorText:"Impulso", engine:"impulse", cost:{"iron":8000,"crystal":6000}, req:{"hangar":3,"armor":2,"impulse":2}, rf:{"satelite_solar":5,"sonda_espionaje":5,"carguero_pequeño":4,"carguero_grande":1} },
+  "crucero": { key:"crucero", wikiId:206, name:"Cruceros Ligeros", img:"assets/img/206.png", desc:"Los cruceros de combate tienen un escudo casi tres veces más fuerte que el de los cazadores pesados y más del doble de potencia de ataque. El crucero ligero es una nave de buen blindaje, muy rápida y bien armada capaz de detener en caso de guerra el tráfico mercante enemigo, con lásers pesados y cañones iónicos emergiendo en los campos de batalla, los cazadores estaban cada vez más y más obsoletos. A pesar de muchas modificaciones en el sistema de armamento y escudos, no se lograba aumentar lo suficiente para soportar ante los nuevos sistemas de defensa. Este es el motivo por el que se eligió desarrollar un nuevo tipo de nave que poseyera más blindaje y armás más potentes. Así nació el crucero.", icon:"🚀", category:"military", time:60, attack:400, shield:50, armor:3300, speed:15000, speedImproved:undefined, cargo:800, fuel:300, fuelImproved:undefined, motorText:"Impulso", engine:"impulse", cost:{"iron":20000,"crystal":7000,"deuterium":3000,"norio":6000}, req:{"hangar":5,"impulse":4,"ion":2}, rf:{"rocket":10,"cazador_ligero":6,"satelite_solar":5,"sonda_espionaje":5} },
+  "nave_batalla": { key:"nave_batalla", wikiId:207, name:"Cruceros Pesados", img:"assets/img/207.png", desc:"El crucero pesado posee un armamento superior al de todos los construidos hasta ahora, sin sacrificar su protección, y además, con su planta propulsora alcanza una velocidad que no tiene ningun otro crucero existente.", icon:"⚔", category:"military", time:120, attack:1000, shield:200, armor:8800, speed:10000, speedImproved:undefined, cargo:1500, fuel:250, fuelImproved:undefined, motorText:"Hiperespacio", engine:"hyperspace", cost:{"iron":55000,"crystal":23000,"deuterium":5000,"norio":10000}, req:{"hangar":7,"hyperdrive":4}, rf:{"satelite_solar":5,"sonda_espionaje":5,"cazador_pesado":2} },
+  "colonizador": { key:"colonizador", wikiId:208, name:"Colonizadores", img:"assets/img/208.png", desc:"El colonizador es una nave especialmente bien preparada para su propósito: permitir a un imperio expandirse y poblar nuevos mundos. En una maniobra muy inteligente, la estructura de las naves se usa como base para los primeros recursos que permiten crear las nuevas estructuras planetarias.", icon:"🌍", category:"special", time:180, attack:50, shield:100, armor:5000, speed:2500, speedImproved:undefined, cargo:7500, fuel:1000, fuelImproved:undefined, motorText:"Impulso", engine:"impulse", cost:{"iron":20000,"crystal":30000,"deuterium":15000}, req:{"hangar":4,"impulse":3}, rf:{"satelite_solar":5,"sonda_espionaje":5} },
+  "reciclador": { key:"reciclador", wikiId:209, name:"Recicladores", img:"assets/img/209.png", desc:"Los combates espaciales parecen estar aumentando constantemente y en una simple batalla, pueden destruirse miles de naves, con los consiguientes escombros que se perderán para siempre. Las naves estándar de carga no tienen los medios para recolectar recursos útiles, ni siquiera para acercarse a ellos.", icon:"♻", category:"special", time:60, attack:1, shield:10, armor:3000, speed:2000, speedImproved:undefined, cargo:20000, fuel:300, fuelImproved:undefined, motorText:"Combustión", engine:"combustion", cost:{"iron":20000,"crystal":8000,"deuterium":3000,"norio":2000}, req:{"hangar":4,"combustion":6}, rf:{"satelite_solar":5,"sonda_espionaje":5} },
+  "sonda_espionaje": { key:"sonda_espionaje", wikiId:210, name:"Sondas de Espionaje", img:"assets/img/210.png", desc:"Las sondas de espionaje son pequeños droides no tripulados con un sistema de propulsión excepcionalmente rápido usado para espiar en planetas extranjeros. Con su avanzado sistema de comunicación, estas sondas pueden enviar de vuelta, a gran distancia, información inteligente.", icon:"🛰", category:"special", time:20, attack:0.001, shield:0.001, armor:210, speed:1000000, speedImproved:undefined, cargo:10, fuel:1, fuelImproved:undefined, motorText:"Combustión", engine:"combustion", cost:{"iron":100,"crystal":2000}, req:{"hangar":3,"espionage":2,"combustion":3} },
+  "bombardero": { key:"bombardero", wikiId:211, name:"Bombarderos", img:"assets/img/211.png", desc:"El Bombardero es una nave de propósito especial, desarrollado para atravesar las defensas planetarias más pesadas. Gracias a un sistema de ataque guiado por láser, las bombas de plasma pueden ser lanzadas con gran precisión sobre el objetivo, causando una inmensa devastación en los sistemas de defensa planetaria.", icon:"💣", category:"military", time:200, attack:1000, shield:500, armor:12500, speed:4000, speedImproved:5000, cargo:500, fuel:1000, fuelImproved:undefined, motorText:"Impulso / Hiperespacio 8+", engine:"impulse", cost:{"iron":60000,"crystal":35000,"deuterium":25000,"norio":30000}, req:{"hangar":8,"impulse":6,"plasma":5}, rf:{"rocket":20,"ll":20,"ion":10,"hl":10,"satelite_solar":5,"sonda_espionaje":5} },
+  "satelite_solar": { key:"satelite_solar", wikiId:212, name:"Satélites Solares", img:"assets/img/212.png", desc:"Los satelites solares son simples satelites en órbita equipados con celulas fotovoltaicas y transmisores para llevar la energía al planeta. Se transmite por este medio a la tierra usando un rayo láser especial. La eficiencia de estas plataformas está relacionada con la cantidad de luz solar, haciendolos más o menos eficientes dependiendo de la distancia de los planetas respecto al sol.", icon:"🛰", category:"special", time:20, attack:0.001, shield:0.001, armor:410, speed:0, speedImproved:undefined, cargo:0, fuel:0, fuelImproved:undefined, motorText:"Sin motor", engine:"none", cost:{"iron":100,"crystal":3000,"deuterium":500,"norio":1000}, req:{"hangar":1} },
+  "destructor": { key:"destructor", wikiId:213, name:"Destructores", img:"assets/img/213.png", desc:"El destructor es una nave insignia pesada, posee un potencial de ataque sin precedentes, una buena capacidad y escudos lo suficientemente fuertes para llevar el frente de una batalla. Su sistemas de armamento multi-phalanx consisten en cañones gauss, de plasma e iónicos armados en torretas de respuesta rápida, lo que permite eliminar a los cazadores operativos con una probabilidad del 99%.", icon:"💥", category:"military", time:240, attack:2000, shield:500, armor:18000, speed:5000, speedImproved:undefined, cargo:2000, fuel:1000, fuelImproved:undefined, motorText:"Hiperespacio", engine:"hyperspace", cost:{"iron":80000,"crystal":60000,"deuterium":25000,"norio":40000}, req:{"hangar":9,"hyperspace":5,"hyperdrive":6}, rf:{"ll":10,"satelite_solar":5,"sonda_espionaje":5,"acorazado":2} },
+  "estrella_muerte": { key:"estrella_muerte", wikiId:214, name:"Estrellas de la Muerte", img:"assets/img/214.png", desc:"Las estrellas de la muerte estan equipadas con grandes cantidades de cañónes gauss, capaces de destruir cualquier cosa con un sólo disparo, sean destructores o lunas. Para proveer la energía necesaria a este arma, se utilizan grandes áreas de las estrellas de la muerte para generadores de energía. El tamaño de la nave tambien limita su velocidad de viaje, que es realmente baja. Las estrellas de la muerte son naves capitales por su gran tamaño, son naves de fuego lento, es decir necesitan tomar un tiempo para atacar, por lo tanto estas deben estar acompañadas de al menos 10 cruceros y 5 naves insignia cada una para enviarlas a alguna misión.", icon:"☠", category:"military", time:3600, attack:200000, shield:50000, armor:2600000, speed:200, speedImproved:undefined, cargo:1000000, fuel:1, fuelImproved:undefined, motorText:"Hiperespacio", engine:"hyperspace", cost:{"iron":10000000,"crystal":7000000,"deuterium":2000000,"norio":9000000}, req:{"hangar":12,"hyperspace":6,"hyperdrive":7,"graviton":1}, rf:{"satelite_solar":1250,"sonda_espionaje":1250,"colonizador":250,"carguero_grande":250,"carguero_pequeño":250,"reciclador":250,"cazador_ligero":200,"rocket":200,"ll":200,"ion":100,"cazador_pesado":100,"hl":100,"gauss":50,"crucero":33,"nave_batalla":30,"bombardero":25,"acorazado":15,"destructor":5} },
+  "acorazado": { key:"acorazado", wikiId:215, name:"Acorazados", img:"assets/img/215.png", desc:"Estas nave, son toda una filigrana tecnológica, son increíblemente eficaz a la hora de destruir flotas atacantes. Con sus cañones láser altamente desarrollados, ocupan una posición de privilegio en las batallas a gran escala, donde puede tumbar a varias naves con bastante facilidad. Dado su diseño pequeño y su enorme armamento, la capacidad de carga es reducida, pero esto se ve equilibrado gracias al bajo consumo de su propulsor hiperespacial.", icon:"🛸", category:"military", time:180, attack:700, shield:8000, armor:5500, speed:10000, speedImproved:undefined, cargo:750, fuel:250, fuelImproved:undefined, motorText:"Hiperespacio", engine:"hyperspace", cost:{"iron":40000,"crystal":15000,"deuterium":10000}, req:{"hangar":8,"hyperspace":5,"hyperdrive":5,"laser":12}, rf:{"nave_batalla":10,"satelite_solar":5,"sonda_espionaje":5,"cazador_pesado":4,"crucero":4,"carguero_grande":3,"carguero_pequeño":3} },
+  "nova": { key:"nova", wikiId:216, name:"Novas", img:"assets/img/216.png", desc:"La nova es una nave capital de guerra, tiene escudos increiblemente fuertes por lo tanto es muy dura de derribar, para que esta nave pueda ser movida necesita estar acompañada de al menos 10 cruceros y 5 naves insignia para enviarla a alguna misión.", icon:"🌟", category:"military", time:1800, attack:150000, shield:70000, armor:1000000, speed:900, speedImproved:undefined, cargo:15000000, fuel:250, fuelImproved:undefined, motorText:"Hiperespacio", engine:"hyperspace", cost:{"iron":8000000,"crystal":2000000,"deuterium":1500000}, req:{"hangar":15,"espionage":12,"military":14,"shield":14,"armor":15,"hyperspace":10,"laser":20,"graviton":3}, rf:{"satelite_solar":1250,"sonda_espionaje":1250,"rocket":400,"colonizador":250,"carguero_grande":250,"carguero_pequeño":250,"reciclador":250,"cazador_ligero":200,"ll":200,"ion":100,"cazador_pesado":100,"hl":100,"gauss":50,"crucero":33,"nave_batalla":30,"bombardero":25,"acorazado":15,"destructor":5,"estrella_muerte":1} },
+  "fragata_grande": { key:"fragata_grande", wikiId:217, name:"Fragatas Grandes", img:"assets/img/217.png", desc:"Es la fragata más grande de todas, posee un gran sistema de producción y su tamaño es realmente grande, el 90% de su estructura está ocupada por enormes almacenes para contener recursos, es una nave necesaria para los imperios mineros extremadamente grandes.", icon:"🚢", category:"transport", time:300, attack:50, shield:120, armor:9500, speed:6000, speedImproved:undefined, cargo:400000000, fuel:90, fuelImproved:undefined, motorText:"Hiperespacio", engine:"hyperspace", cost:{"iron":35000,"crystal":20000,"deuterium":1500,"norio":40000}, req:{"hangar":14,"hyperspace":10,"impulse":15}, rf:{"satelite_solar":5,"sonda_espionaje":5} },
+  "nodra": { key:"nodra", wikiId:218, name:"Nodras", img:"assets/img/218.png", desc:"Es una nave capital de destrucción masiva, un ataque de esta nave significa la victoria, solo los imperios mas poderosos del universo son los que poseen la tecnología de punta para crear dicha nave, necesita estar acompañada de al menos 10 cruceros y 5 naves insignia para enviarla a alguna misión.", icon:"💀", category:"military", time:3600, attack:35000000, shield:2000000, armor:52500000, speed:10, speedImproved:undefined, cargo:50000000, fuel:10000, fuelImproved:undefined, motorText:"Hiperespacio", engine:"hyperspace", cost:{"iron":275000000,"crystal":130000000,"deuterium":60000000,"norio":120000000}, req:{"hangar":18,"military":20,"shield":20,"armor":20,"hyperspace":15,"hyperdrive":20,"laser":25,"graviton":8}, rf:{"satelite_solar":1250,"sonda_espionaje":1250,"rocket":400,"colonizador":250,"carguero_grande":250,"carguero_pequeño":250,"reciclador":250,"cazador_ligero":200,"ll":200,"ion":100,"cazador_pesado":100,"hl":100,"gauss":50,"crucero":33,"nave_batalla":30,"bombardero":25,"acorazado":15,"destructor":5} },
+  "reciclador_grande": { key:"reciclador_grande", wikiId:219, name:"Recicladores Grandes", img:"assets/img/219.png", desc:"Lo mismo sucedió con los recicladores, a medida que pasaban los años las batallas en todo el universo eran cada vez mas grandes, y los recicladores se quedaban chicos como para recoltectar todos los escombros que quedaban en órbita, los ingenieros construyeron una version mucho más grande y veloz.", icon:"♻", category:"special", time:240, attack:1, shield:1000, armor:190000, speed:7500, speedImproved:undefined, cargo:200000000, fuel:300, fuelImproved:undefined, motorText:"Hiperespacio", engine:"hyperspace", cost:{"iron":1000000,"crystal":600000,"deuterium":200000,"norio":300000}, req:{"hangar":15,"hyperdrive":8}, rf:{"satelite_solar":5,"sonda_espionaje":5} },
+  "recolector_mo": { key:"recolector_mo", wikiId:220, name:"Recolectores de Materia Oscura", img:"assets/img/220.png", desc:"Despues de muchos largos años de investigación porfin consiguieron dotar una nave con la tecnología necesaria para recolectar materia oscura de la luna. Son pequeñas y lentas y no tienen ni buen escudo ni poder de ataque, son naves civiles que están hechas para recolectar materia oscura.", icon:"🌑", category:"special", time:120, attack:5, shield:25, armor:260, speed:100, speedImproved:undefined, cargo:6000000, fuel:100000, fuelImproved:undefined, motorText:"Hiperespacio", engine:"hyperspace", cost:{"iron":100,"crystal":2500,"deuterium":800}, req:{"hangar":9,"hyperspace":5,"hyperdrive":6,"matter":5}, rf:{"satelite_solar":5,"sonda_espionaje":5} },
+};
+
+const DEFENSES = {
+  "rocket": { key:"rocket", wikiId:401, name:"Lanzamisiles", img:"assets/img/401.png", desc:"El lanzamisiles es un sistema de defensa sencillo, pero barato. Puede ser muy efectivo si se construye en grandes números, no necesita tecnología alguna puesto que es una sencilla arma balística.", icon:"🚀", time:10, attack:80, shield:20, armor:200, cost:{"iron":2000}, req:{"hangar":1} },
+  "ll": { key:"ll", wikiId:402, name:"Láseres Pequeños", img:"assets/img/402.png", desc:"Para mantener el ritmo con el aumento notable de la velocidad de desarrollo en terminos de tecnología especial, los científicos tuvieron que llegar a un nuevo sistema de defensa, capaz de aguantar contra naves y flotas más fuertes y mejor equipadas. De este modo, rápidamente nació el láser pequeño, que era capaz de disparar un rayo láser altamente concentrado contra el objetivo y provocar un daño mucho más elevado que el impacto de los mísiles balísticos.", icon:"🔫", time:12, attack:100, shield:25, armor:200, cost:{"iron":1500,"crystal":500}, req:{"hangar":2,"energy":1,"laser":3} },
+  "hl": { key:"hl", wikiId:403, name:"Láseres Grandes", img:"assets/img/403.png", desc:"El láser grande es la evolución lógica del pequeño, en este, la integridad estructural ha sido aumentada y se han adoptado nuevos materiales. De esta manera el blindaje podía ser mejorado, con la nueva energía y sistemas de ordenadores a bordo, se libera mucha más potencia sobre un objetivo que usando un láser pequeño.", icon:"🔴", time:25, attack:250, shield:100, armor:800, cost:{"iron":6000,"crystal":2000}, req:{"hangar":4,"energy":3,"laser":6} },
+  "gauss": { key:"gauss", wikiId:404, name:"Cañón Gauss", img:"assets/img/404.png", desc:"Un Cañón Gauss actualmente no es nada más que un acelerador de partículas masivo de gran tamaño, donde los proyectiles con un peso de varias toneladas son acelerados usando enormes bobinas electromagneticas. La velocidad de salida de estas enormes partículas es tan grande que las partículas de polvo en el aire circundante se queman y la repulsión del disparo sacude la tierra.", icon:"🧲", time:90, attack:1100, shield:200, armor:3800, cost:{"iron":20000,"crystal":15000,"deuterium":2000,"norio":3000}, req:{"hangar":6,"military":3,"shield":1,"energy":6} },
+  "ion": { key:"ion", wikiId:405, name:"Cañones Iónicos", img:"assets/img/405.png", desc:"En el siglo 21 había una tecnología, denominada EMP, relacionada con los impulsos electromagneticos. Tal impulso de energía es peligroso principalmente para los sistemas que usan energía electrica o son sensibles a el. En aquellos días, estas armas eran transportadas en bombas o misiles, pero con el desarrollo continuado del area del EMP es actualmente posible montar estas unidades en cañones sencillos. El cañón iónico, es de lejos, el mejor equipado con estas armas.", icon:"🔵", time:60, attack:150, shield:500, armor:1000, cost:{"iron":2000,"crystal":6000,"deuterium":1000,"norio":2000}, req:{"hangar":4,"ion":4} },
+  "plasma": { key:"plasma", wikiId:406, name:"Cañones de Plasma", img:"assets/img/406.png", desc:"La tecnología láser había sido llevada casi a la perfección, la tecnología iónica parecía haber alcanzado su tope, y en general, no había una visión sobre como llegar a conseguir mejorar los sistemas de armamento existentes. Pero esto cambió cuando nació la idea de unir estas dos tecnologías, mientras que el láser se utiliza para calentar las partículas de deuterio varios millones de grados, la tecnología iónica, entonces, carga esas partículas sobrecalentadas electricamente, el conocimiento de la electromagnetica era imprescindible para contener este peligroso plasma.", icon:"🟣", time:120, attack:3000, shield:300, armor:12000, cost:{"iron":50000,"crystal":50000,"deuterium":30000,"norio":20000}, req:{"hangar":8,"plasma":7} },
+  "sdome": { key:"sdome", wikiId:407, name:"Cúpula Pequeña de Protección", img:"assets/img/407.png", desc:"Mucho antes de que los generadores de escudos fueran integrados y portátiles, había grandes y viejos generadores en la superficie de los planetas. Estos eran capaces de crear un enorme escudo alrdedor de la superficie del planeta, capaz de absorber grandes cantidades de energía cuando eran atacados.", icon:"🛡", time:60, max:1, attack:1, shield:2000, armor:2000, cost:{"iron":10000,"crystal":10000}, req:{"hangar":1,"shield":2} },
+  "ldome": { key:"ldome", wikiId:408, name:"Cúpula Grande de Protección", img:"assets/img/408.png", desc:"Esta es una versión avanzada de la cúpula de protección, y su característica principal es el aumento de su capacidad para absorber energia. Está basado en el mismo conocimiento tecnológico que la cúpula pequeña. Pero, los generadores son menos ruidosos al estar en funcionamiento.", icon:"🛡", time:180, max:1, attack:1, shield:10000, armor:10000, cost:{"iron":50000,"crystal":50000}, req:{"hangar":6,"shield":6} },
+  "odome": { key:"odome", wikiId:409, name:"Cúpula Externa de Protección", img:"assets/img/409.png", desc:"Es una barrera que cubre todo el planeta y generalmente activa sus escudos cuando hay un ataque, sus escudos intentan protejer en lo posible las defensas planetarias.", icon:"🛡", time:600, max:1, attack:1, shield:1000000, armor:1500000, cost:{"iron":10000000,"crystal":5000000,"deuterium":2500000}, req:{"hangar":8,"shield":8} },
+  "graviton": { key:"graviton", wikiId:410, name:"Cañón de Gravitón", img:"assets/img/410.png", desc:"Despues de años de investigación en la fuerza de la gravedad, los investigadores fueron capaces de desarrollar un cañón Graviation que generan pequeño campo Gravition concentrado que puede ser disparar al enemigo.", icon:"🕳", time:1200, attack:500000, shield:80000, armor:3000000, cost:{"iron":15000000,"crystal":15000000}, req:{"hangar":18,"military":20,"graviton":7} },
+  "orbital": { key:"orbital", wikiId:411, name:"Plataforma de Defensa Orbital", img:"assets/img/411.png", desc:"Esta plataforma de proporciones gigantescas, es la más grande del universo jamás haya visto. Es una plataforma de defensa inmuebles. No tiene mando directo y se realiza por gravedad en una órbita estable del planeta. El inicio de este proceso requiere de grandes misas de la energía. Los investigadores están trabajando en maneras de construir los buques en esta plataforma con el fin de utilizarlos como un cinturón defensivo exterior, lo que permite una defensa más planetaria. Debido a la enorme escala, es posible tener sólo uno de estos monstruos.", icon:"🛰", time:3600, max:1, attack:400000000, shield:2000000000, armor:780000000, cost:{"iron":5000000000,"crystal":2000000000,"deuterium":500000000,"norio":800000000,"matter":10000}, req:{"hangar":20,"computer":15,"shield":22,"armor":25,"energy":20,"plasma":20,"graviton":10} },
+  "interceptor": { key:"interceptor", wikiId:502, name:"Misil de Intercepción", img:"assets/img/502.png", desc:"Los misiles de intercepción destruyen los misiles interplanetarios. Cada misíl de intercepción destruye un misíl interplanetario.", icon:"🚀", time:20, missile:true, space:1, attack:1, shield:1, armor:810, cost:{"iron":8000,"crystal":100,"deuterium":2000}, req:{"hangar":1,"silo":2} },
+  "ipm": { key:"ipm", wikiId:503, name:"Misil Interplanetario", img:"assets/img/503.png", desc:"Los misiles interplanetarios destruyen los sistemas de defensa del enemigo. Los sistemas de defensa destruidos por los misiles interplanetarios no serán reparados.", icon:"🚀", time:40, missile:true, space:2, attack:12000, shield:1, armor:1500, cost:{"iron":12500,"crystal":2500,"deuterium":10000}, req:{"hangar":1,"silo":4,"impulse":1} },
+};
+
+
+function blankBuildings(overrides = {}) {
+  const o = {};
+  for (const k in BUILDINGS) o[k] = 0;
+  return Object.assign(o, overrides);
+}
+function blankResearch(overrides = {}) {
+  const o = {};
+  for (const k in RESEARCH) o[k] = 0;
+  return Object.assign(o, overrides);
+}
+function blankMoonBuildings(overrides = {}) {
+  const o = {};
+  for (const k in MOON_BUILDINGS) o[k] = 0;
+  return Object.assign(o, overrides);
+}
 
 function getMoonEconomy(moon, planet) {
   const planetEco = planet ? getPlanetEconomy(planet) : { energyProduced: 0 };
   const energyFromPlanet = Math.floor(planetEco.energyProduced * 0.5);
   let energyConsumed = 0;
-  energyConsumed += (moon.buildings.lunar_base || 0) * 5;
-  energyConsumed += (moon.buildings.robot_factory || 0) * 10;
-  energyConsumed += (moon.buildings.lunar_shipyard || 0) * 20;
-  energyConsumed += (moon.buildings.jump_gate || 0) * 30;
-  energyConsumed += (moon.buildings.phalanx || 0) * 15;
-  energyConsumed += (moon.buildings.lunar_terraform || 0) * 10;
+  for (const k in MOON_BUILDINGS) {
+    energyConsumed += (moon.buildings[k] || 0) * (MOON_BUILDINGS[k].energyUse || 0);
+  }
+  let efficiency = 1;
+  if (energyConsumed > 0 && energyConsumed > energyFromPlanet) efficiency = energyFromPlanet / energyConsumed;
   return {
     energyProduced: energyFromPlanet,
     energyConsumed,
     energyBalance: energyFromPlanet - energyConsumed,
+    efficiency,
     prod: { iron: 0, crystal: 0, deuterium: 0, norio: 0 }
   };
 }
-
-const RESEARCH = {
-  energy: { key:'energy', name:'Tecnología Energética', icon:'⚡', desc:'+5%/nv producción solar.', baseCost:{iron:200,crystal:400,deuterium:200}, growth:1.7, req:{} },
-  mining: { key:'mining', name:'Tecnología Minera', icon:'⛏', desc:'+5%/nv producción minera.', baseCost:{iron:400,crystal:200,deuterium:200}, growth:1.7, req:{} },
-  espionage: { key:'espionage', name:'Espionaje', icon:'🕵', desc:'Sondas más eficaces.', baseCost:{iron:200,crystal:1000,deuterium:200}, growth:1.7, req:{lab:3} },
-  computer: { key:'computer', name:'Computación', icon:'💻', desc:'+1 ranura de flota/nv.', baseCost:{iron:400,crystal:800,deuterium:400}, growth:1.7, req:{lab:1} },
-  combustion: { key:'combustion', name:'Combustión', icon:'🔥', desc:'Velocidad naves básicas.', baseCost:{iron:400,crystal:600,deuterium:200}, growth:1.7, req:{lab:1,energy:1} },
-  impulse: { key:'impulse', name:'Impulso', icon:'💫', desc:'Velocidad cruceros.', baseCost:{iron:2000,crystal:4000,deuterium:600}, growth:1.8, req:{lab:2,combustion:2} },
-  hyperspace: { key:'hyperspace', name:'Hiperespacial', icon:'🌌', desc:'Velocidad naves grandes.', baseCost:{iron:10000,crystal:20000,deuterium:6000}, growth:1.8, req:{lab:4,impulse:3} },
-  laser: { key:'laser', name:'Láser', icon:'🔴', desc:'Cañones láser.', baseCost:{iron:200,crystal:100}, growth:1.7, req:{lab:1} },
-  plasma: { key:'plasma', name:'Plasma', icon:'🟣', desc:'Cañones de plasma.', baseCost:{iron:2000,crystal:4000,deuterium:1000,norio:200}, growth:1.9, req:{lab:4,laser:5} },
-  shield: { key:'shield', name:'Escudos', icon:'🛡', desc:'+10%/nv escudos.', baseCost:{iron:1000,crystal:2000,deuterium:500}, growth:1.8, req:{lab:2,energy:2} },
-  armor: { key:'armor', name:'Blindaje', icon:'🪨', desc:'+10%/nv blindaje.', baseCost:{iron:1000,crystal:2000,deuterium:500}, growth:1.8, req:{lab:2} },
-  colonization: { key:'colonization', name:'Colonización', icon:'🚀', desc:'+1 planeta/nv.', baseCost:{iron:4000,crystal:8000,deuterium:4000}, growth:2.0, req:{lab:3,impulse:1} }
-};
-
-const SHIPS = {
-  carguero_pequeño: {
-    key:'carguero_pequeño', name:'Carguero Pequeño', icon:'📦', category:'transport',
-    attack:5, shield:10, armor:4000, speed:5000, cargo:5000, fuel:20,
-    cost:{iron:2000,crystal:2000}, time:20, req:{factory:1,combustion:1}
-  },
-  carguero_grande: {
-    key:'carguero_grande', name:'Carguero Grande', icon:'📦', category:'transport',
-    attack:5, shield:25, armor:12000, speed:7500, cargo:25000, fuel:50,
-    cost:{iron:6000,crystal:6000}, time:45, req:{factory:2,combustion:3}
-  },
-  cazador_ligero: {
-    key:'cazador_ligero', name:'Cazador Ligero', icon:'🛩', category:'military',
-    attack:50, shield:10, armor:4000, speed:12500, cargo:50, fuel:20,
-    cost:{iron:3000,crystal:1000}, time:15, req:{factory:1,combustion:1}
-  },
-  cazador_pesado: {
-    key:'cazador_pesado', name:'Cazador Pesado', icon:'✈', category:'military',
-    attack:150, shield:25, armor:10000, speed:10000, cargo:100, fuel:75,
-    cost:{iron:6000,crystal:4000}, time:25, req:{factory:2,armor:2,combustion:2}
-  },
-  crucero: {
-    key:'crucero', name:'Crucero', icon:'🚀', category:'military',
-    attack:400, shield:50, armor:27000, speed:15000, cargo:800, fuel:300,
-    cost:{iron:20000,crystal:7000,deuterium:2000}, time:60, req:{factory:3,impulse:2}
-  },
-  nave_batalla: {
-    key:'nave_batalla', name:'Nave de Batalla', icon:'⚔', category:'military',
-    attack:1000, shield:200, armor:60000, speed:10000, cargo:1500, fuel:500,
-    cost:{iron:45000,crystal:15000}, time:120, req:{shipyard:1,hyperspace:1}
-  },
-  acorazado: {
-    key:'acorazado', name:'Acorazado', icon:'🛸', category:'military',
-    attack:700, shield:400, armor:70000, speed:10000, cargo:750, fuel:400,
-    cost:{iron:30000,crystal:40000,norio:100}, time:180, req:{shipyard:2,armor:4}
-  },
-  bombardero: {
-    key:'bombardero', name:'Bombardero', icon:'💣', category:'military',
-    attack:1000, shield:500, armor:75000, speed:4000, cargo:500, fuel:700,
-    cost:{iron:50000,crystal:25000,deuterium:15000}, time:200, req:{shipyard:2,plasma:2}
-  },
-  destructor: {
-    key:'destructor', name:'Destructor', icon:'💥', category:'military',
-    attack:2000, shield:500, armor:110000, speed:5000, cargo:2000, fuel:1000,
-    cost:{iron:60000,crystal:50000,deuterium:15000}, time:240, req:{shipyard:2,hyperspace:3,plasma:1}
-  },
-  estrella_muerte: {
-    key:'estrella_muerte', name:'Estrella de la Muerte', icon:'☠', category:'military',
-    attack:200000, shield:50000, armor:9000000, speed:100, cargo:1000000, fuel:1,
-    cost:{iron:5000000,crystal:4000000,deuterium:1000000,norio:100000}, time:3600,
-    req:{shipyard:7,hyperspace:7,plasma:7,armor:7}
-  },
-  sonda_espionaje: {
-    key:'sonda_espionaje', name:'Sonda de Espionaje', icon:'🛰', category:'special',
-    attack:0, shield:0, armor:1000, speed:100000000, cargo:0, fuel:5,
-    cost:{iron:1000,crystal:5000,deuterium:1000}, time:20, req:{factory:1,espionage:1}
-  },
-  colonizador: {
-    key:'colonizador', name:'Colonizador', icon:'🌍', category:'special',
-    attack:50, shield:100, armor:30000, speed:2500, cargo:7500, fuel:1000,
-    cost:{iron:10000,crystal:20000,deuterium:10000}, time:180, req:{factory:4,colonization:1}
-  },
-  reciclador: {
-    key:'reciclador', name:'Reciclador', icon:'♻', category:'special',
-    attack:1, shield:10, armor:16000, speed:2000, cargo:20000, fuel:50,
-    cost:{iron:10000,crystal:6000,deuterium:2000}, time:60, req:{factory:2,armor:2}
-  },
-  explorador: {
-    key:'explorador', name:'Explorador', icon:'🔭', category:'special',
-    attack:200, shield:100, armor:23000, speed:12000, cargo:10000, fuel:100,
-    cost:{iron:5000,crystal:4000,deuterium:3000}, time:40, req:{factory:3,computer:2}
-  },
-  // Recolector: nave utilitaria barata para reciclar escombros (alternativa al reciclador)
-  recolector: {
-    key:'recolector', name:'Recolector', icon:'⛏', category:'special',
-    attack:5, shield:10, armor:4000, speed:3000, cargo:5000, fuel:20,
-    cost:{iron:4000,crystal:3000,deuterium:1000}, time:30, req:{factory:2,mining:2}
-  }
-};
-
-const DEFENSES = {
-  rocket: { key:'rocket', name:'Lanzamisiles', icon:'🚀', attack:80, shield:20, armor:200, cost:{iron:2000}, time:10, req:{defense_center:1} },
-  ll: { key:'ll', name:'Láser Ligero', icon:'🔫', attack:100, shield:25, armor:200, cost:{iron:1500,crystal:500}, time:12, req:{defense_center:2,laser:1} },
-  hl: { key:'hl', name:'Láser Pesado', icon:'🔴', attack:250, shield:100, armor:800, cost:{iron:6000,crystal:2000}, time:25, req:{defense_center:3,laser:3} },
-  plasma: { key:'plasma', name:'Cañón Plasma', icon:'🟣', attack:3000, shield:300, armor:3000, cost:{iron:50000,crystal:50000,deuterium:30000,norio:500}, time:120, req:{defense_center:4,plasma:1} },
-  sdome: { key:'sdome', name:'Cúpula Escudo Pequeña', icon:'🛡', attack:0, shield:2000, armor:2000, cost:{iron:10000,crystal:10000}, time:60, req:{defense_center:3,shield:2} },
-  ldome: { key:'ldome', name:'Cúpula Escudo Grande', icon:'🛡', attack:0, shield:10000, armor:10000, cost:{iron:50000,crystal:50000,deuterium:10000,norio:1000}, time:180, req:{defense_center:5,shield:4} },
-  anti: { key:'anti', name:'Antiespionaje', icon:'🔒', attack:0, shield:0, armor:1000, cost:{iron:5000,crystal:3000}, time:30, req:{defense_center:2,espionage:2} },
-  radar: { key:'radar', name:'Radar Interplanetario', icon:'📡', attack:0, shield:0, armor:2000, cost:{iron:10000,crystal:5000,deuterium:2000}, time:60, req:{comm_center:2} }
-};
 
 const AVATARS = ['🚀','🛸','👨‍🚀','👩‍🚀','🤖','🦾','🐉','🦅','⚔','🛰','🌌','⭐'];
 const ALLIANCE_RANKS = ['founder','leader','general','officer','member'];
@@ -369,10 +343,32 @@ function generateAIPlayers(universe, playerCoord) {
   }
   return aIs;
 }
+// Recorta imperios IA sobrantes (migración de partidas antiguas con 12 IAs)
+function trimAIPlayersToState() {
+  if (!state || !state.universe) return;
+  if (!state.aiPlayers) state.aiPlayers = [];
+  while (state.aiPlayers.length > AI_COUNT) {
+    const removed = state.aiPlayers.pop();
+    if (!removed) break;
+    for (const p of state.universe) {
+      if (p.ownerId === removed.id) {
+        p.ownerId = null; p.ownerName = null; p.isAI = false; p.aiType = null;
+      }
+    }
+    if (state.fleets) {
+      const removedFleetIds = new Set(state.fleets.filter(f => f.ownerId === removed.id).map(f => f.id));
+      state.fleets = state.fleets.filter(f => f.ownerId !== removed.id);
+      if (state.alerts) state.alerts = state.alerts.filter(a => !removedFleetIds.has(a.fleetId));
+    }
+    if (state.alliance) state.alliance.members = state.alliance.members.filter(m => m.id !== removed.id);
+    if (state.market && state.market.offers) state.market.offers = state.market.offers.filter(o => o.sellerId !== removed.id);
+  }
+}
 // Añade imperios IA que falten (migración de partidas antiguas con menos IAs)
 function addMissingAIPlayersToState() {
   if (!state || !state.universe) return;
   if (!state.aiPlayers) state.aiPlayers = [];
+  trimAIPlayersToState();
   const ownedSystems = new Set();
   for (const ai of state.aiPlayers) {
     const p = state.universe.find(u => u.coord === ai.homeCoord);
@@ -407,7 +403,7 @@ function getMoonByPlanet(coord) {
   return state.moons[coord] || null;
 }
 function getMoonTotalFields(moon) {
-  return moon.fieldsMax + (moon.buildings.lunar_terraform || 0) * 10 + (moon.buildings.lunar_base || 0) * 5;
+  return moon.fieldsMax + (moon.buildings.lunar_base || 0) * 5;
 }
 function getMoonUsedFields(moon) {
   let u = 0;
@@ -439,7 +435,7 @@ function createMoonFromPending(coord, fields, name) {
     ownerId: state.id, ownerName: state.profile.name,
     fieldsMax: fields, createdAt: now(),
     color: '#d8d0ff', color2: '#7070a0',
-    buildings: { lunar_base: 0, robot_factory: 0, lunar_shipyard: 0, jump_gate: 0, phalanx: 0, lunar_terraform: 0 },
+    buildings: blankMoonBuildings(),
     buildQueue: [], lastTick: now(), ships: {}, defenses: {}
   };
   state.moons[coord] = moon;
@@ -465,13 +461,9 @@ function createNewGameState(profile) {
     coord: startPlanet.coord, name: startPlanet.name, temp: startPlanet.temp,
     fieldsMax: startPlanet.fieldsMax, color: startPlanet.color, color2: startPlanet.color2,
     capital: true,
-    resources: { iron: 1000, crystal: 800, deuterium: 500, norio: 100 },
-    buildings: {
-      iron: 1, crystal: 1, deuterium: 0, norio: 0, solar: 1,
-      store_iron: 0, store_crystal: 0, store_deuterium: 0, store_norio: 0,
-      lab: 0, factory: 0, shipyard: 0, defense_center: 0, comm_center: 0, terraform: 0
-    },
-    research: { energy:0, mining:0, espionage:0, computer:0, combustion:0, impulse:0, hyperspace:0, laser:0, plasma:0, shield:0, armor:0, colonization:0 },
+    resources: { iron: 1000, crystal: 800, deuterium: 500, norio: 100, matter: 0 },
+    buildings: blankBuildings({ iron: 1, crystal: 1, solar: 1 }),
+    research: blankResearch(),
     ships: { cazador_ligero: 3, carguero_pequeño: 1 },
     defenses: {},
     buildQueue: [], researchQueue: [], shipQueue: [], defenseQueue: [],
@@ -511,10 +503,16 @@ function createNewGameState(profile) {
    ============================================================ */
 function costForLevel(def, level) {
   const c = {};
-  for (const k in def.baseCost) c[k] = Math.floor(def.baseCost[k] * Math.pow(1.5, level));
+  const growth = def.growth || 1.5;
+  for (const k in def.baseCost) c[k] = Math.floor(def.baseCost[k] * Math.pow(growth, level));
   return c;
 }
 function getResearch(planet, key) { return planet.research[key] || 0; }
+function satelliteEnergyForPlanet(planet) {
+  const t = TEMP_TABLE[planet.temp];
+  const bonus = t ? t.solarBonus : 0;
+  return Math.max(1, Math.round(20 * (1 + bonus)));
+}
 function productionForLevel(def, level, tempBonus, miningTech = 0, energyTech = 0) {
   if (level <= 0) return 0;
   let base = def.baseProd * level * Math.pow(def.growth || 1.35, level - 1);
@@ -527,17 +525,47 @@ function energyForLevel(def, level) {
   if (level <= 0 || !def.baseEnergy) return 0;
   return Math.round(def.baseEnergy * 15 * level * Math.pow(def.growth || 1.35, level - 1) * 10) / 10;
 }
-function buildTimeForLevel(def, level, labLevel = 1) {
-  return Math.max(4000, Math.round((10 * Math.pow(1.45, level)) / (1 + labLevel * 0.05) * 1000));
+function effectiveLabLevel(planet) {
+  let base = (planet && planet.buildings && planet.buildings.lab) || 0;
+  const net = (planet && planet.research && planet.research.network) || 0;
+  if (net <= 0 || !state || !state.playerPlanets) return base;
+  const labs = Object.values(state.playerPlanets)
+    .filter(p => p && p !== planet && p.buildings)
+    .map(p => p.buildings.lab || 0)
+    .sort((a, b) => b - a);
+  return base + labs.slice(0, net).reduce((s, v) => s + v, 0);
 }
-function researchTimeForLevel(def, level, labLevel = 1) {
-  return Math.max(8000, Math.round((20 * Math.pow(1.6, level)) / (1 + labLevel * 0.1) * 1000));
+function planetBuildCtx(planet) {
+  return { lab: (planet && planet.buildings && planet.buildings.lab) || 0, robot: (planet && planet.buildings && planet.buildings.robot_factory) || 0, nano: (planet && planet.buildings && planet.buildings.nanobots) || 0 };
 }
-function shipTimeForLevel(def, factoryLevel = 1, shipyardLevel = 1) {
-  return Math.max(2000, Math.round((def.time * 1000) / (1 + factoryLevel * 0.05 + shipyardLevel * 0.1)));
+function planetResearchCtx(planet) {
+  return { lab: effectiveLabLevel(planet), university: (planet && planet.buildings && planet.buildings.university) || 0 };
+}
+function planetHangarCtx(planet) {
+  return { hangar: (planet && planet.buildings && planet.buildings.hangar) || 0, robot: (planet && planet.buildings && planet.buildings.robot_factory) || 0, nano: (planet && planet.buildings && planet.buildings.nanobots) || 0 };
+}
+function buildTimeForLevel(def, level, ctx = {}) {
+  const lab = ctx.lab || 0, robot = ctx.robot || 0, nano = ctx.nano || 0;
+  const div = (1 + lab * 0.05) * (1 + robot * 0.08 + nano * 0.15);
+  return Math.max(4000, Math.round((10 * Math.pow(1.45, level)) / div * 1000));
+}
+function researchTimeForLevel(def, level, ctx = {}) {
+  const lab = ctx.lab || 0, uni = ctx.university || 0;
+  const div = (1 + lab * 0.10) * (1 + uni * 0.08);
+  return Math.max(8000, Math.round((20 * Math.pow(1.6, level)) / div * 1000));
+}
+function shipTimeForLevel(def, ctx = {}) {
+  const hangar = ctx.hangar || 0, robot = ctx.robot || 0, nano = ctx.nano || 0;
+  const div = (1 + hangar * 0.10) * (1 + robot * 0.05 + nano * 0.15);
+  return Math.max(2000, Math.round((def.time * 1000) / div));
+}
+function defenseTimeForLevel(def, ctx = {}) {
+  const hangar = ctx.hangar || 0, robot = ctx.robot || 0, nano = ctx.nano || 0;
+  const div = (1 + hangar * 0.10) * (1 + robot * 0.05 + nano * 0.15);
+  return Math.max(1500, Math.round((def.time * 1000) / div));
 }
 function usedFields(planet) { let u = 0; for (const k in planet.buildings) u += planet.buildings[k] || 0; return u; }
-function totalFields(planet) { return planet.fieldsMax + (planet.buildings.terraform || 0) * 10; }
+function totalFields(planet) { return planet.fieldsMax + (planet.buildings.terraform || 0) * ((BUILDINGS.terraform && BUILDINGS.terraform.fieldsPerLevel) || 7); }
 function getTempBonusForBuilding(planet, def) {
   const t = TEMP_TABLE[planet.temp]; if (!t) return 0;
   if (def.tempAffinity === 'hot') return t.solarBonus;
@@ -546,65 +574,112 @@ function getTempBonusForBuilding(planet, def) {
   return 0;
 }
 const STORAGE_LEVEL0 = { iron: 5000, crystal: 5000, deuterium: 3000, norio: 1000 };
+function storageCapacityForLevel(def, res, level) {
+  if (res === 'matter') return 1e9;
+  if (level === 0) return STORAGE_LEVEL0[res] || 5000;
+  return Math.floor((def.baseStorage || 5000) * Math.pow(def.growth || 2, level));
+}
 function storageCapacity(planet, res) {
+  if (res === 'matter') return 1e9;
   const key = 'store_' + res;
-  const level = planet.buildings[key] || 0;
-  const def = BUILDINGS[key]; if (!def) return 5000;
-  const base = level === 0 ? (STORAGE_LEVEL0[res] || 5000) : def.baseStorage * Math.pow(1.5, level);
-  return Math.floor(base);
+  const def = BUILDINGS[key];
+  if (!def) return 5000;
+  return storageCapacityForLevel(def, res, planet.buildings[key] || 0);
 }
 function getPlanetEconomy(planet) {
   const prod = { iron: 0, crystal: 0, deuterium: 0, norio: 0 };
-  let energyProduced = 0, energyConsumed = 0;
-  const miningTech = getResearch(planet, 'mining');
+  let energyProduced = 0, energyConsumed = 0, deutUse = 0, matterProd = 0;
   const energyTech = getResearch(planet, 'energy');
+  const prodTech = { iron: 'metal_prod', crystal: 'crystal_prod', deuterium: 'hydrogen_prod', norio: 'semicrystal_prod' };
   for (const key of RESOURCES) {
     const def = BUILDINGS[key];
     const level = planet.buildings[key] || 0;
     const bonus = getTempBonusForBuilding(planet, def);
-    prod[key] = productionForLevel(def, level, bonus, miningTech, 0);
+    prod[key] = productionForLevel(def, level, bonus, 0, 0) * (1 + getResearch(planet, prodTech[key]) * 0.02);
     energyConsumed += energyForLevel(def, level);
   }
   const solarLevel = planet.buildings.solar || 0;
   const solarBonus = getTempBonusForBuilding(planet, BUILDINGS.solar);
-  energyProduced = productionForLevel(BUILDINGS.solar, solarLevel, solarBonus, 0, energyTech);
-  energyConsumed += (planet.buildings.lab || 0) * 5;
-  energyConsumed += (planet.buildings.factory || 0) * 8;
-  energyConsumed += (planet.buildings.shipyard || 0) * 15;
-  energyConsumed += (planet.buildings.defense_center || 0) * 5;
-  energyConsumed += (planet.buildings.comm_center || 0) * 5;
+  energyProduced += productionForLevel(BUILDINGS.solar, solarLevel, solarBonus, 0, energyTech);
+  const epDef = BUILDINGS.energy_plant;
+  const epLevel = planet.buildings.energy_plant || 0;
+  if (epDef && epLevel > 0) {
+    energyProduced += productionForLevel(epDef, epLevel, 0, 0, energyTech);
+    deutUse += (epDef.deutUse || 0) * epLevel;
+  }
+  const sats = (planet.ships && planet.ships.satelite_solar) || 0;
+  if (sats > 0) energyProduced += sats * satelliteEnergyForPlanet(planet);
+  for (const k in BUILDINGS) {
+    const def = BUILDINGS[k];
+    if (def.energyUse) energyConsumed += (planet.buildings[k] || 0) * def.energyUse;
+  }
   let efficiency = 1;
   if (energyConsumed > 0 && energyConsumed > energyProduced) efficiency = energyProduced / energyConsumed;
   for (const key of RESOURCES) prod[key] *= efficiency;
-  return { prod, energyProduced, energyConsumed, efficiency, energyBalance: energyProduced - energyConsumed };
+  const embassyLevel = planet.buildings.embassy || 0;
+  if (embassyLevel > 0) prod.deuterium += embassyLevel * 10000;
+  const collectors = (planet.ships && planet.ships.recolector_mo) || 0;
+  if (collectors > 0 && state && state.moons && state.moons[planet.coord]) matterProd = collectors * 5;
+  return { prod, energyProduced, energyConsumed, efficiency, energyBalance: energyProduced - energyConsumed, deutUse, matterProd };
 }
-function applyOfflineProduction(planet) {
-  const t = now();
-  const dt = Math.max(0, t - planet.lastTick) / 3600000;
-  if (dt <= 0) { planet.lastTick = t; return; }
-  const eco = getPlanetEconomy(planet);
+function applyProductionFor(planet, dt, eco) {
+  if (dt <= 0) return;
+  eco = eco || getPlanetEconomy(planet);
   for (const key of RESOURCES) {
     const cap = storageCapacity(planet, key);
     planet.resources[key] = Math.min(cap, Math.floor((planet.resources[key] || 0) + eco.prod[key] * dt));
   }
+  if (eco.deutUse > 0) planet.resources.deuterium = Math.max(0, Math.floor((planet.resources.deuterium || 0) - eco.deutUse * dt));
+  if (eco.matterProd > 0) planet.resources.matter = Math.floor((planet.resources.matter || 0) + eco.matterProd * dt);
+}
+function applyOfflineProduction(planet) {
+  const t = now();
+  const dt = Math.max(0, t - planet.lastTick) / 3600000;
   planet.lastTick = t;
+  if (dt <= 0) return;
+  if (!planet.resources) planet.resources = {};
+  if (planet.resources.matter === undefined) planet.resources.matter = 0;
+  applyProductionFor(planet, dt);
 }
 
 function checkRequirements(planet, req) {
   if (!req) return { ok: true };
   for (const k in req) {
-    if (k in BUILDINGS) { if ((planet.buildings[k] || 0) < req[k]) return { ok: false, msg: `Requiere ${BUILDINGS[k].name} nv ${req[k]}` }; }
+    if (k in BUILDINGS) {
+      const lvl = k === 'lab' && planet.buildings && planet.research ? Math.max(planet.buildings.lab || 0, effectiveLabLevel(planet)) : (planet.buildings[k] || 0);
+      if (lvl < req[k]) return { ok: false, msg: `Requiere ${BUILDINGS[k].name} nv ${req[k]}` };
+    }
     else if (k in MOON_BUILDINGS) { if ((planet.buildings[k] || 0) < req[k]) return { ok: false, msg: `Requiere ${MOON_BUILDINGS[k].name} nv ${req[k]}` }; }
     else if (k in RESEARCH) { if ((planet.research[k] || 0) < req[k]) return { ok: false, msg: `Requiere ${RESEARCH[k].name} nv ${req[k]}` }; }
   }
   return { ok: true };
 }
+function hasResourceForCost(planet, k, amount) {
+  if (k === 'energy') {
+    try { return getPlanetEconomy(planet).energyProduced >= amount; } catch { return false; }
+  }
+  return (planet.resources[k] || 0) >= amount;
+}
 function canAfford(planet, cost) {
-  for (const k in cost) if (cost[k] > 0 && (planet.resources[k] || 0) < cost[k]) return false;
+  for (const k in cost) if (cost[k] > 0 && !hasResourceForCost(planet, k, cost[k])) return false;
   return true;
 }
 function payCost(planet, cost) {
-  for (const k in cost) if (cost[k] > 0) planet.resources[k] = Math.floor((planet.resources[k] || 0) - cost[k]);
+  for (const k in cost) if (cost[k] > 0 && k !== 'energy') planet.resources[k] = Math.floor((planet.resources[k] || 0) - cost[k]);
+}
+function missileSpaceUsed(planet, includeQueue = false) {
+  let used = 0;
+  for (const k in planet.defenses) {
+    const d = DEFENSES[k];
+    if (d && d.missile) used += (planet.defenses[k] || 0) * (d.space || 1);
+  }
+  if (includeQueue && planet.defenseQueue) {
+    for (const job of planet.defenseQueue) {
+      const d = DEFENSES[job.defense];
+      if (d && d.missile) used += (job.qty || 0) * (d.space || 1);
+    }
+  }
+  return used;
 }
 
 function startBuildingUpgrade(planet, key) {
@@ -612,11 +687,12 @@ function startBuildingUpgrade(planet, key) {
   const rc = checkRequirements(planet, def.req); if (!rc.ok) return rc;
   if (planet.buildQueue.some(q => q.building === key)) return { ok: false, msg: 'Ya en cola' };
   const level = planet.buildings[key] || 0;
+  if (def.maxLevel && level >= def.maxLevel) return { ok: false, msg: 'Nivel máximo alcanzado' };
   if (usedFields(planet) + 1 > totalFields(planet)) return { ok: false, msg: 'Sin campos' };
   const cost = costForLevel(def, level);
   if (!canAfford(planet, cost)) return { ok: false, msg: 'Recursos insuficientes' };
   payCost(planet, cost);
-  const timeMs = buildTimeForLevel(def, level, planet.buildings.lab || 0);
+  const timeMs = buildTimeForLevel(def, level, planetBuildCtx(planet));
   planet.buildQueue.push({ type: 'building', building: key, levelFrom: level, levelTo: level + 1, startAt: now(), finishAt: now() + timeMs });
   return { ok: true };
 }
@@ -625,10 +701,11 @@ function startResearch(planet, key) {
   if (planet.researchQueue.length > 0) return { ok: false, msg: 'Laboratorio ocupado' };
   const rc = checkRequirements(planet, def.req); if (!rc.ok) return rc;
   const level = planet.research[key] || 0;
+  if (def.maxLevel && level >= def.maxLevel) return { ok: false, msg: 'Nivel máximo alcanzado' };
   const cost = costForLevel(def, level);
-  if (!canAfford(planet, cost)) return { ok: false, msg: 'Recursos insuficientes' };
+  if (!canAfford(planet, cost)) return { ok: false, msg: cost.energy ? 'Energía insuficiente' : 'Recursos insuficientes' };
   payCost(planet, cost);
-  const timeMs = researchTimeForLevel(def, level, planet.buildings.lab || 0);
+  const timeMs = researchTimeForLevel(def, level, planetResearchCtx(planet));
   planet.researchQueue.push({ type: 'research', research: key, levelFrom: level, levelTo: level + 1, startAt: now(), finishAt: now() + timeMs });
   return { ok: true };
 }
@@ -639,19 +716,27 @@ function startShipBuild(planet, key, qty) {
   const total = {}; for (const k in def.cost) total[k] = def.cost[k] * qty;
   if (!canAfford(planet, total)) return { ok: false, msg: 'Recursos insuficientes' };
   payCost(planet, total);
-  const perUnit = shipTimeForLevel(def, planet.buildings.factory || 0, planet.buildings.shipyard || 0);
+  const perUnit = shipTimeForLevel(def, planetHangarCtx(planet));
   planet.shipQueue.push({ type: 'ships', ship: key, qty, startAt: now(), finishAt: now() + perUnit * qty, perUnitMs: perUnit });
   return { ok: true };
 }
 function startDefenseBuild(planet, key, qty) {
   const def = DEFENSES[key]; if (!def) return { ok: false, msg: 'Defensa desconocida' };
   qty = Math.max(1, Math.floor(qty || 1));
+  const owned = planet.defenses[key] || 0;
+  if (def.max && owned + qty > def.max) return { ok: false, msg: `Máximo ${def.max} por planeta` };
+  if (def.missile) {
+    const silo = planet.buildings.silo || 0;
+    if (silo <= 0) return { ok: false, msg: 'Requiere Silo' };
+    const cap = silo * 10;
+    const used = missileSpaceUsed(planet, true);
+    if (used + qty * (def.space || 1) > cap) return { ok: false, msg: `Silo lleno (${used}/${cap})` };
+  }
   const rc = checkRequirements(planet, def.req); if (!rc.ok) return rc;
   const total = {}; for (const k in def.cost) total[k] = def.cost[k] * qty;
   if (!canAfford(planet, total)) return { ok: false, msg: 'Recursos insuficientes' };
   payCost(planet, total);
-  const dcLevel = planet.buildings.defense_center || 0;
-  const perUnit = Math.max(1500, Math.round((def.time * 1000) / (1 + dcLevel * 0.05)));
+  const perUnit = defenseTimeForLevel(def, planetHangarCtx(planet));
   planet.defenseQueue.push({ type: 'defense', defense: key, qty, startAt: now(), finishAt: now() + perUnit * qty, perUnitMs: perUnit });
   return { ok: true };
 }
@@ -660,13 +745,17 @@ function processQueues(planet) {
   let changed = false;
   while (planet.buildQueue.length && planet.buildQueue[0].finishAt <= t) {
     const job = planet.buildQueue.shift();
-    planet.buildings[job.building] = job.levelTo; changed = true;
-    addSystemMessage(`✅ ${BUILDINGS[job.building].name} mejorada a nivel ${job.levelTo}`, 'construccion');
+    if (BUILDINGS[job.building]) {
+      planet.buildings[job.building] = job.levelTo; changed = true;
+      addSystemMessage(`✅ ${BUILDINGS[job.building].name} mejorada a nivel ${job.levelTo}`, 'construccion');
+    }
   }
   while (planet.researchQueue.length && planet.researchQueue[0].finishAt <= t) {
     const job = planet.researchQueue.shift();
-    planet.research[job.research] = job.levelTo; changed = true;
-    addSystemMessage(`🔬 ${RESEARCH[job.research].name} investigada a nivel ${job.levelTo}`, 'investigacion');
+    if (RESEARCH[job.research]) {
+      planet.research[job.research] = job.levelTo; changed = true;
+      addSystemMessage(`🔬 ${RESEARCH[job.research].name} investigada a nivel ${job.levelTo}`, 'investigacion');
+    }
   }
   while (planet.shipQueue.length && planet.shipQueue[0].finishAt <= t) {
     const job = planet.shipQueue.shift();
@@ -678,8 +767,10 @@ function processQueues(planet) {
   }
   while (planet.defenseQueue.length && planet.defenseQueue[0].finishAt <= t) {
     const job = planet.defenseQueue.shift();
-    planet.defenses[job.defense] = (planet.defenses[job.defense] || 0) + job.qty; changed = true;
-    addSystemMessage(`🛡 ${job.qty} × ${DEFENSES[job.defense].name} construidas en ${planet.coord}`, 'defensa');
+    if (DEFENSES[job.defense]) {
+      planet.defenses[job.defense] = (planet.defenses[job.defense] || 0) + job.qty; changed = true;
+      addSystemMessage(`🛡 ${job.qty} × ${DEFENSES[job.defense].name} construidas en ${planet.coord}`, 'defensa');
+    }
   }
   return changed;
 }
@@ -699,8 +790,7 @@ function startMoonBuildingUpgrade(coord, key) {
   if (!planet) return { ok: false, msg: 'No tienes el planeta base' };
   if (!canAfford(planet, cost)) return { ok: false, msg: 'Recursos insuficientes (se pagan desde el planeta base)' };
   payCost(planet, cost);
-  const robotLevel = moon.buildings.robot_factory || 0;
-  const timeMs = buildTimeForLevel(def, level, robotLevel + 1);
+  const timeMs = buildTimeForLevel(def, level, planetBuildCtx(planet));
   moon.buildQueue.push({ type: 'moon_building', building: key, levelFrom: level, levelTo: level + 1, startAt: now(), finishAt: now() + timeMs });
   return { ok: true };
 }
@@ -709,8 +799,10 @@ function processMoonQueues(moon) {
   let changed = false;
   while (moon.buildQueue.length && moon.buildQueue[0].finishAt <= t) {
     const job = moon.buildQueue.shift();
-    moon.buildings[job.building] = job.levelTo; changed = true;
-    addSystemMessage(`🌙 ${MOON_BUILDINGS[job.building].name} lunar a nivel ${job.levelTo}`, 'luna');
+    if (MOON_BUILDINGS[job.building]) {
+      moon.buildings[job.building] = job.levelTo; changed = true;
+      addSystemMessage(`🌙 ${MOON_BUILDINGS[job.building].name} lunar a nivel ${job.levelTo}`, 'luna');
+    }
   }
   return changed;
 }
@@ -820,27 +912,27 @@ function distanceBetween(origin, dest) {
   return Math.max(1, Math.abs(o.g-d.g)*200 + Math.abs(o.s-d.s)*10 + Math.abs(o.p-d.p));
 }
 function fleetSpeed(ships, planet) {
-  let minSpeed = Infinity;
-  for (const k in ships) if (ships[k] > 0 && SHIPS[k] && SHIPS[k].speed > 0) minSpeed = Math.min(minSpeed, SHIPS[k].speed);
-  if (minSpeed === Infinity) return 10000;
-  let speed = minSpeed;
   const combustion = planet.research.combustion || 0;
   const impulse = planet.research.impulse || 0;
-  const hyperspace = planet.research.hyperspace || 0;
-  const basicKeys = ['carguero_pequeño','carguero_grande','cazador_ligero','cazador_pesado','sonda_espionaje'];
-  const midKeys = ['crucero','reciclador','explorador','colonizador','bombardero','acorazado','nave_batalla'];
-  const largeKeys = ['destructor','estrella_muerte'];
-  let allBasic = true, allMid = true, allLarge = true;
-  for (const k in ships) if (ships[k] > 0) {
-    if (!basicKeys.includes(k)) allBasic = false;
-    if (!midKeys.includes(k)) allMid = false;
-    if (!largeKeys.includes(k)) allLarge = false;
+  const hyperdrive = planet.research.hyperdrive || 0;
+  let minSpeed = Infinity;
+  for (const k in ships) {
+    if (!(ships[k] > 0) || !SHIPS[k]) continue;
+    const def = SHIPS[k];
+    if (!(def.speed > 0)) continue;
+    let baseSpeed = def.speed;
+    let engine = def.engine;
+    if (k === 'carguero_pequeño' && impulse >= 5) { baseSpeed = def.speedImproved || 10000; engine = 'impulse'; }
+    else if (k === 'cazador_pesado' && impulse >= 5 && def.speedImproved) { baseSpeed = def.speedImproved; engine = 'impulse'; }
+    else if (k === 'bombardero' && hyperdrive >= 8) { baseSpeed = def.speedImproved || 5000; engine = 'hyperspace'; }
+    let mult = 1;
+    if (engine === 'combustion') mult += combustion * 0.1;
+    else if (engine === 'impulse') mult += impulse * 0.2;
+    else if (engine === 'hyperspace') mult += hyperdrive * 0.3;
+    minSpeed = Math.min(minSpeed, baseSpeed * mult);
   }
-  if (allBasic) speed *= 1 + combustion * 0.1;
-  else if (allMid) speed *= 1 + impulse * 0.1;
-  else if (allLarge) speed *= 1 + hyperspace * 0.1;
-  else speed *= 1 + (combustion + impulse + hyperspace) * 0.05;
-  return Math.round(speed);
+  if (minSpeed === Infinity) return 10000;
+  return Math.round(minSpeed);
 }
 function fleetTravelTimeMs(ships, originCoord, destCoord, planet) {
   const dist = distanceBetween(originCoord, destCoord);
@@ -888,7 +980,8 @@ function sendFleet(fromPlanet, targetCoord, mission, ships, cargo) {
     const maxAllowed = maxPlanetsForPlayer(fromPlanet);
     if (ownedPlanets >= maxAllowed) return { ok: false, msg: `Límite de planetas alcanzado (${ownedPlanets}/${maxAllowed})` };
   }
-  if (mission === 'recycle') { if (!ships.reciclador && !ships.recolector) return { ok: false, msg: 'Necesitas un reciclador o un recolector' }; }
+  if (mission === 'recycle') { if (!ships.reciclador && !ships.reciclador_grande) return { ok: false, msg: 'Necesitas un reciclador o un reciclador grande' }; }
+  if (mission === 'explore') { if ((fromPlanet.research.expedition || 0) < 1) return { ok: false, msg: 'Requiere tecnología Expedición nivel 1' }; }
   if (mission === 'deploy') {
     if (!targetPlanet.ownerId || targetPlanet.ownerId !== state.id || !state.playerPlanets[targetCoord]) return { ok: false, msg: 'Solo puedes desplegar en un planeta tuyo' };
   }
@@ -973,8 +1066,9 @@ function handleSpyMission(fleet, targetPlanet, homePlanet) {
   const tech = homePlanet.research.espionage || 0;
   let detectionChance = 0.2 + (spyCount <= 2 ? 0.15 : 0) - tech * 0.05;
   if (targetPlanet.ownerId) {
-    const targetOwner = findPlanetOwner(targetPlanet.ownerId);
-    if (targetOwner && targetOwner.defenses && targetOwner.defenses.anti) detectionChance += 0.3;
+    const targetOwner = findPlanetOwnerById(targetPlanet.ownerId, targetPlanet.coord);
+    const targetEsp = targetOwner && targetOwner.research ? (targetOwner.research.espionage || 0) : 0;
+    detectionChance += (targetEsp - tech) * 0.03;
   }
   detectionChance = clamp(detectionChance, 0.05, 0.95);
   const detected = Math.random() < detectionChance;
@@ -1151,9 +1245,9 @@ function handleColonizeMission(fleet, targetPlanet) {
     coord: targetPlanet.coord, name: targetPlanet.name, temp: targetPlanet.temp,
     fieldsMax: targetPlanet.fieldsMax, color: targetPlanet.color, color2: targetPlanet.color2,
     capital: false,
-    resources: { iron:500, crystal:500, deuterium:200, norio:0 },
-    buildings: { iron:0, crystal:0, deuterium:0, norio:0, solar:0, store_iron:0, store_crystal:0, store_deuterium:0, store_norio:0, lab:0, factory:0, shipyard:0, defense_center:0, comm_center:0, terraform:0 },
-    research: { ...state.playerPlanets[state.homeCoord].research },
+    resources: { iron:500, crystal:500, deuterium:200, norio:0, matter:0 },
+    buildings: blankBuildings(),
+    research: Object.assign(blankResearch(), state.playerPlanets[state.homeCoord]?.research || {}),
     ships: {}, defenses: {},
     buildQueue: [], researchQueue: [], shipQueue: [], defenseQueue: [],
     lastTick: now()
@@ -1182,9 +1276,17 @@ function handleRecycleMission(fleet, targetPlanet) {
   scheduleReturn(fleet, state.playerPlanets[fleet.from] || state.playerPlanets[state.homeCoord], fleet.ships, collected);
 }
 function handleExploreMission(fleet, targetPlanet) {
-  const found = { iron: rand(0,3000), crystal: rand(0,2000), deuterium: rand(0,500) };
-  addSystemMessage(`🔭 Exploración: ${fmt(found.iron)} hierro, ${fmt(found.crystal)} cristal`, 'flota');
-  scheduleReturn(fleet, state.playerPlanets[fleet.from] || state.playerPlanets[state.homeCoord], fleet.ships, found);
+  const home = state.playerPlanets[fleet.from] || state.playerPlanets[state.homeCoord];
+  const lvl = Math.max(1, (home && home.research && home.research.expedition) || 1);
+  const mult = 1 + (lvl - 1) * 0.5;
+  const found = { iron: Math.round(rand(0,3000) * mult), crystal: Math.round(rand(0,2000) * mult), deuterium: Math.round(rand(0,500) * mult) };
+  if (home && lvl >= 3 && Math.random() < 0.1 + lvl * 0.02) {
+    const gained = rand(5, 20) * lvl;
+    home.resources.matter = Math.floor((home.resources.matter || 0) + gained);
+    addSystemMessage(`🔭 Exploración: hallaste ${fmt(gained)} de materia oscura`, 'flota');
+  }
+  addSystemMessage(`🔭 Exploración: ${fmt(found.iron)} niobio, ${fmt(found.crystal)} germanio`, 'flota');
+  scheduleReturn(fleet, home, fleet.ships, found);
 }
 
 function simulateCombat(attackerShips, defenderShips, defenderDefenses, attackerTech, defenderTech) {
@@ -1264,10 +1366,22 @@ function fireVolley(attackers, targets1, targets2) {
     for (let i = 0; i < weights.length; i++) { rnd -= weights[i]; if (rnd <= 0) { idx = i; break; } }
     const target = pool[idx];
     if (!target || target.dead) continue;
-    let dmg = Math.max(1, a.attack);
-    totalDamage += dmg;
-    if (target.shield > 0) { const absorbed = Math.min(target.shield, dmg); target.shield -= absorbed; dmg -= absorbed; }
-    if (dmg > 0) { target.armor -= dmg; if (target.armor <= 0) target.dead = true; }
+    const applyShot = (tgt, baseDmg) => {
+      let dmg = baseDmg;
+      if (tgt.shield > 0) { const absorbed = Math.min(tgt.shield, dmg); tgt.shield -= absorbed; dmg -= absorbed; }
+      if (dmg > 0) { tgt.armor -= dmg; if (tgt.armor <= 0) tgt.dead = true; }
+      return baseDmg;
+    };
+    totalDamage += applyShot(target, Math.max(1, a.attack));
+    // Fuego rápido: probabilidad (1 - 1/rf) de repetir disparo contra el mismo tipo de objetivo
+    const rf = a.def && a.def.rf && target.def ? (a.def.rf[target.def.key] || 0) : 0;
+    if (rf > 1) {
+      let extraShots = 0;
+      while (!target.dead && extraShots < 12 && Math.random() < 1 - 1 / rf) {
+        totalDamage += applyShot(target, Math.max(1, a.attack));
+        extraShots++;
+      }
+    }
   }
   return totalDamage;
 }
@@ -1281,7 +1395,7 @@ function unitsFromShips(ships, tech) {
       const def = SHIPS[k];
       const armorMult = 1 + ((tech.armor || 0) * 0.1);
       const shieldMult = 1 + ((tech.shield || 0) * 0.1);
-      const attackMult = (1 + ((tech.laser || 0) * 0.05 + (tech.plasma || 0) * 0.05 + (tech.weapons || 0) * 0.05)) * COMBAT_ATTACK_MULT;
+      const attackMult = (1 + ((tech.military || 0) * 0.1)) * COMBAT_ATTACK_MULT;
       for (let i = 0; i < ships[k]; i++) units.push({ key:k, def, attack: def.attack*attackMult, shield: def.shield*shieldMult, shieldMax: def.shield*shieldMult, armor: def.armor*armorMult, armorMax: def.armor*armorMult, dead: false, isDefense: false });
     }
   }
@@ -1292,9 +1406,10 @@ function unitsFromDefenses(defenses, tech) {
   for (const k in defenses) {
     if (defenses[k] > 0 && DEFENSES[k]) {
       const def = DEFENSES[k];
+      if (def.missile) continue;
       const armorMult = 1 + ((tech.armor || 0) * 0.1);
       const shieldMult = 1 + ((tech.shield || 0) * 0.1);
-      const attackMult = (1 + ((tech.laser || 0) * 0.05 + (tech.plasma || 0) * 0.05 + (tech.weapons || 0) * 0.05)) * COMBAT_ATTACK_MULT;
+      const attackMult = (1 + ((tech.military || 0) * 0.1)) * COMBAT_ATTACK_MULT;
       for (let i = 0; i < defenses[k]; i++) units.push({ key:k, def, attack: def.attack*attackMult, shield: def.shield*shieldMult, shieldMax: def.shield*shieldMult, armor: def.armor*armorMult, armorMax: def.armor*armorMult, dead: false, isDefense: true });
     }
   }
@@ -1685,16 +1800,44 @@ function migrateGameIfNeeded() {
     if (!pl.shipQueue) pl.shipQueue = [];
     if (!pl.defenseQueue) pl.defenseQueue = [];
     if (!pl.buildings) pl.buildings = {};
+    if (!pl.resources) pl.resources = {};
+    for (const r of RESOURCES) if (!Number.isFinite(pl.resources[r])) pl.resources[r] = 0;
+    if (!Number.isFinite(pl.resources.matter)) pl.resources.matter = 0;
+    // Migrar claves de versiones anteriores
+    const legacyHangar = Math.max(BUILDINGS.hangar ? (pl.buildings.hangar || 0) : 0, pl.buildings.factory || 0, pl.buildings.shipyard || 0, pl.buildings.defense_center || 0);
+    if (legacyHangar > (pl.buildings.hangar || 0)) pl.buildings.hangar = legacyHangar;
+    const legacyLab = Math.max(pl.buildings.lab || 0, pl.buildings.comm_center || 0);
+    if (legacyLab > (pl.buildings.lab || 0)) pl.buildings.lab = legacyLab;
+    delete pl.buildings.factory; delete pl.buildings.shipyard; delete pl.buildings.defense_center; delete pl.buildings.comm_center;
+    if ((pl.research.metal_prod || 0) < (pl.research.mining || 0)) pl.research.metal_prod = pl.research.mining || 0;
+    if ((pl.research.military || 0) < (pl.research.weapons || 0)) pl.research.military = pl.research.weapons || 0;
+    delete pl.research.mining; delete pl.research.weapons;
     for (const k in BUILDINGS) if (pl.buildings[k] === undefined) pl.buildings[k] = 0;
     for (const k in RESEARCH) if (pl.research[k] === undefined) pl.research[k] = 0;
+    if (pl.ships.explorador) { pl.ships.sonda_espionaje = (pl.ships.sonda_espionaje || 0) + pl.ships.explorador; delete pl.ships.explorador; }
+    if (pl.ships.recolector) { pl.ships.reciclador = (pl.ships.reciclador || 0) + pl.ships.recolector; delete pl.ships.recolector; }
+    for (const k of Object.keys(pl.ships)) if (!SHIPS[k]) delete pl.ships[k];
+    for (const k of Object.keys(pl.defenses)) if (!DEFENSES[k]) delete pl.defenses[k];
+    pl.buildQueue = pl.buildQueue.filter(j => j && BUILDINGS[j.building]);
+    pl.researchQueue = pl.researchQueue.filter(j => j && RESEARCH[j.research]);
+    pl.shipQueue = pl.shipQueue.filter(j => j && SHIPS[j.ship]);
+    pl.defenseQueue = pl.defenseQueue.filter(j => j && DEFENSES[j.defense]);
   }
   for (const coord in state.moons) {
     const moon = state.moons[coord];
     if (!moon.buildings) moon.buildings = {};
     for (const k in MOON_BUILDINGS) if (moon.buildings[k] === undefined) moon.buildings[k] = 0;
+    for (const k of Object.keys(moon.buildings)) if (!MOON_BUILDINGS[k]) delete moon.buildings[k];
     if (!moon.buildQueue) moon.buildQueue = [];
+    moon.buildQueue = moon.buildQueue.filter(j => j && MOON_BUILDINGS[j.building]);
     if (!moon.ships) moon.ships = {};
     if (!moon.defenses) moon.defenses = {};
+    for (const k of Object.keys(moon.ships)) if (!SHIPS[k]) delete moon.ships[k];
+    for (const k of Object.keys(moon.defenses)) if (!DEFENSES[k]) delete moon.defenses[k];
+  }
+  for (const f of (state.fleets || [])) {
+    if (!f || !f.ships) continue;
+    for (const k of Object.keys(f.ships)) if (!SHIPS[k]) delete f.ships[k];
   }
   // Limpiar lunas de planetas que ya no son del jugador (partidas antiguas)
   for (const coord of Object.keys(state.moons)) {
@@ -1896,6 +2039,7 @@ function renderOverview() {
   $('#ov-prod-total').textContent = fmt(totalProd) + '/h';
   let econLevel = 0; for (const k in planet.buildings) econLevel += planet.buildings[k] || 0;
   $('#ov-econ-level').textContent = econLevel;
+  const matterEl = $('#ov-matter'); if (matterEl) matterEl.textContent = fmt(planet.resources.matter || 0);
 
   const capitalPanel = $('#ov-capital-panel');
   const capitalPlanet = Object.values(state.playerPlanets).find(p => p.capital);
@@ -1932,29 +2076,58 @@ function renderOverview() {
 }
 function sign(n) { return (n >= 0 ? '+' : '') + Math.round(n * 100) + '%'; }
 
+function resIcon(k) { return (RES_META[k] && RES_META[k].icon) || '•'; }
+function defIconHtml(def) {
+  if (!def) return '';
+  const emoji = `<span class="card-emoji">${def.icon || '❔'}</span>`;
+  if (!def.img) return `<div class="card-icon">${emoji}</div>`;
+  return `<div class="card-icon has-img"><img src="${def.img}" alt="${escapeHtml(def.name || '')}" loading="lazy" onerror="this.parentElement.classList.remove('has-img');this.remove()">${emoji}</div>`;
+}
+function costChipsHtml(planet, cost) {
+  const out = [];
+  for (const k in cost) if (cost[k] > 0) {
+    const ok = planet ? hasResourceForCost(planet, k, cost[k]) : false;
+    out.push(`<span class="cost-chip ${ok ? 'ok' : 'insufficient'}">${resIcon(k)} ${fmt(cost[k])}</span>`);
+  }
+  return out.join('');
+}
+function rapidFireText(def) {
+  if (!def || !def.rf) return '';
+  const parts = Object.keys(def.rf).map(k => {
+    const target = SHIPS[k] || DEFENSES[k];
+    return `×${def.rf[k]} ${target ? target.name : k}`;
+  });
+  return parts.length ? `<div class="card-rf">🎯 Fuego rápido: ${parts.join(' · ')}</div>` : '';
+}
+
 function renderResourceCards() {
   const planet = getCurrentPlanet(); if (!planet) return;
   const container = $('#res-cards'); container.innerHTML = '';
+  const eco = getPlanetEconomy(planet);
+  const prodTech = { iron: 'metal_prod', crystal: 'crystal_prod', deuterium: 'hydrogen_prod', norio: 'semicrystal_prod' };
   ['iron','crystal','deuterium','norio','solar'].forEach(key => {
     const def = BUILDINGS[key]; const level = planet.buildings[key] || 0;
     const cost = costForLevel(def, level);
     const bonus = getTempBonusForBuilding(planet, def);
-    const prod = productionForLevel(def, level, bonus, getResearch(planet,'mining'), getResearch(planet,'energy'));
-    const energy = energyForLevel(def, level);
     const queued = planet.buildQueue.find(q => q.building === key);
     const noFields = usedFields(planet) >= totalFields(planet) && !queued;
     const canAffordNow = canAfford(planet, cost);
-    const costChips = [];
-    for (const k in cost) if (cost[k] > 0) { const ok = (planet.resources[k] || 0) >= cost[k]; costChips.push(`<span class="cost-chip ${ok ? 'ok' : 'insufficient'}">${RES_META[k].icon} ${fmt(cost[k])}</span>`); }
-    const timeMs = buildTimeForLevel(def, level, planet.buildings.lab || 0);
+    const timeMs = buildTimeForLevel(def, level, planetBuildCtx(planet));
     let actionHtml;
     if (queued) actionHtml = `<div class="card-progress" data-q-building="${key}">Mejorando a nv ${queued.levelTo} · <span class="q-time">${fmtTime(queued.finishAt - now())}</span></div><div class="progress-bar" data-q-bar="${key}"><div style="width:${calcProgress(queued)}%"></div></div>`;
     else { const disabled = !canAffordNow || noFields; let reason = ''; if (noFields) reason = 'Sin campos'; else if (!canAffordNow) reason = 'Recursos insuficientes'; actionHtml = `<div class="card-action"><button type="button" class="mk-btn mk-btn-primary mk-btn-block btn-upgrade" data-building="${key}" ${disabled ? 'disabled' : ''}>${disabled ? reason : 'DESARROLLAR · ' + fmtTime(timeMs)}</button></div>`; }
     let statsHtml;
-    if (key === 'solar') statsHtml = `<div class="stat"><span>Energía/h</span><strong>${fmt(prod)}</strong></div><div class="stat"><span>Consumo</span><strong>0</strong></div>`;
-    else statsHtml = `<div class="stat"><span>Producción/h</span><strong>${fmt(prod)}/h</strong></div><div class="stat"><span>Consumo energía</span><strong>${fmt(energy)}/h</strong></div>`;
+    if (key === 'solar') {
+      const prod = productionForLevel(def, level, bonus, 0, getResearch(planet, 'energy'));
+      statsHtml = `<div class="card-stats"><div class="stat"><span>Energía/h</span><strong>${fmt(prod)}</strong></div><div class="stat"><span>Consumo</span><strong>0</strong></div></div>`;
+    } else {
+      const raw = productionForLevel(def, level, bonus) * (1 + getResearch(planet, prodTech[key]) * 0.02);
+      const prod = raw * eco.efficiency;
+      const energy = energyForLevel(def, level);
+      statsHtml = `<div class="card-stats"><div class="stat"><span>Producción/h</span><strong>${fmt(prod)}/h</strong></div><div class="stat"><span>Consumo energía</span><strong>${fmt(energy)}/h</strong></div></div>`;
+    }
     const card = document.createElement('div'); card.className = 'card mk-card';
-    card.innerHTML = `<div class="card-head"><div class="card-icon">${def.icon}</div><div class="card-title"><h3>${def.name}</h3><small>Nivel actual</small></div><div class="card-level">Nv ${level}</div></div><div class="card-desc">${def.desc}</div>${statsHtml}<div class="card-cost"><small style="width:100%;color:var(--mk-muted)">Coste nivel ${level + 1}:</small>${costChips.join('')}</div>${actionHtml}`;
+    card.innerHTML = `<div class="card-head">${defIconHtml(def)}<div class="card-title"><h3>${def.name}</h3><small>Nivel actual</small></div><div class="card-level">Nv ${level}</div></div><div class="card-desc">${escapeHtml(def.desc || '')}</div>${statsHtml}<div class="card-cost"><small style="width:100%;color:var(--mk-muted)">Coste nivel ${level + 1}:</small>${costChipsHtml(planet, cost)}</div>${actionHtml}`;
     container.appendChild(card);
   });
   container.querySelectorAll('.btn-upgrade').forEach(btn => {
@@ -1968,19 +2141,42 @@ function renderResourceCards() {
 function renderFacilities() {
   const planet = getCurrentPlanet(); if (!planet) return;
   const container = $('#fac-cards'); container.innerHTML = '';
-  ['store_iron','store_crystal','store_deuterium','store_norio','lab','factory','shipyard','defense_center','comm_center','terraform'].forEach(key => {
-    const def = BUILDINGS[key]; const level = planet.buildings[key] || 0;
+  const facilityKeys = ['store_iron','store_crystal','store_deuterium','store_norio','lab','robot_factory','hangar','nanobots','university','energy_plant','embassy','silo','terraform'];
+  const effectText = {
+    lab: 'Cada nivel reduce un 10% el tiempo de investigación.',
+    robot_factory: 'Cada nivel reduce un 8% el tiempo de construcción de estructuras.',
+    hangar: 'Cada nivel reduce un 10% el tiempo de fabricación de naves y defensas.',
+    nanobots: 'Cada nivel reduce un 15% el tiempo de estructuras, naves y defensas.',
+    university: 'Cada nivel reduce un 8% el tiempo de investigación.',
+    embassy: 'Cada nivel aporta +10.000 deuterio/h.',
+    silo: 'Cada nivel almacena 5 misiles interplanetarios o 10 de intercepción.',
+    terraform: 'Cada nivel añade +7 campos al planeta.'
+  };
+  facilityKeys.forEach(key => {
+    const def = BUILDINGS[key]; if (!def) return;
+    const level = planet.buildings[key] || 0;
     const cost = costForLevel(def, level);
     const queued = planet.buildQueue.find(q => q.building === key);
     const rc = checkRequirements(planet, def.req);
     const noFields = usedFields(planet) >= totalFields(planet) && !queued;
     const canAffordNow = canAfford(planet, cost);
-    const costChips = [];
-    for (const k in cost) if (cost[k] > 0) { const ok = (planet.resources[k] || 0) >= cost[k]; costChips.push(`<span class="cost-chip ${ok ? 'ok' : 'insufficient'}">${RES_META[k].icon} ${fmt(cost[k])}</span>`); }
     let statsHtml = '';
-    if (def.category === 'storage') { const curCap = storageCapacity(planet, def.storageResource); const nextCap = level === 0 ? def.baseStorage : Math.floor(def.baseStorage * Math.pow(1.5, level + 1)); statsHtml = `<div class="stat"><span>Capacidad actual</span><strong>${fmt(curCap)}</strong></div><div class="stat"><span>Siguiente</span><strong>${fmt(nextCap)}</strong></div>`; }
-    else if (key === 'terraform') statsHtml = `<div class="stat"><span>Campos extra</span><strong>+${level * 10}</strong></div><div class="stat"><span>Siguiente</span><strong>+${(level + 1) * 10}</strong></div>`;
-    else statsHtml = `<div class="stat"><span>Nivel</span><strong>${level}</strong></div><div class="stat"><span>Siguiente</span><strong>${level + 1}</strong></div>`;
+    if (def.category === 'storage') {
+      const curCap = storageCapacity(planet, def.storageResource);
+      const growth = def.growth || 2;
+      const nextCap = level === 0 ? def.baseStorage : Math.floor(def.baseStorage * Math.pow(growth, level + 1));
+      statsHtml = `<div class="card-stats"><div class="stat"><span>Capacidad actual</span><strong>${fmt(curCap)}</strong></div><div class="stat"><span>Siguiente</span><strong>${fmt(nextCap)}</strong></div></div>`;
+    } else if (key === 'terraform') {
+      const per = (def.fieldsPerLevel || 7);
+      statsHtml = `<div class="card-stats"><div class="stat"><span>Campos extra</span><strong>+${level * per}</strong></div><div class="stat"><span>Siguiente</span><strong>+${(level + 1) * per}</strong></div></div>`;
+    } else if (key === 'energy_plant') {
+      const prod = productionForLevel(def, level, 0, 0, getResearch(planet, 'energy'));
+      statsHtml = `<div class="card-stats"><div class="stat"><span>Energía/h</span><strong>${fmt(prod)}</strong></div><div class="stat"><span>Deuterio/h</span><strong>${fmt((def.deutUse || 0) * level)}</strong></div></div>`;
+    } else if (key === 'silo') {
+      statsHtml = `<div class="card-stats"><div class="stat"><span>Capacidad de silo</span><strong>${fmt(level * 10)}</strong></div><div class="stat"><span>Usado</span><strong>${fmt(missileSpaceUsed(planet))}</strong></div></div>`;
+    } else {
+      statsHtml = `<div class="card-stats"><div class="stat"><span>Nivel</span><strong>${level}</strong></div><div class="stat"><span>Siguiente</span><strong>${level + 1}</strong></div></div>`;
+    }
     let actionHtml;
     if (queued) actionHtml = `<div class="card-progress" data-q-building="${key}">Mejorando a nv ${queued.levelTo} · <span class="q-time">${fmtTime(queued.finishAt - now())}</span></div><div class="progress-bar" data-q-bar="${key}"><div style="width:${calcProgress(queued)}%"></div></div>`;
     else {
@@ -1988,11 +2184,12 @@ function renderFacilities() {
       if (!rc.ok) { disabled = true; reason = rc.msg; }
       else if (noFields) { disabled = true; reason = 'Sin campos'; }
       else if (!canAffordNow) { disabled = true; reason = 'Recursos insuficientes'; }
-      const timeMs = buildTimeForLevel(def, level, planet.buildings.lab || 0);
+      const timeMs = buildTimeForLevel(def, level, planetBuildCtx(planet));
       actionHtml = `${rc.ok ? '' : `<div class="card-req">⚠ ${rc.msg}</div>`}<div class="card-action"><button type="button" class="mk-btn mk-btn-primary mk-btn-block btn-upgrade-fac" data-building="${key}" ${disabled ? 'disabled' : ''}>${disabled ? reason : 'DESARROLLAR · ' + fmtTime(timeMs)}</button></div>`;
     }
+    const effect = effectText[key] ? `<div class="card-effect">${effectText[key]}</div>` : '';
     const card = document.createElement('div'); card.className = 'card mk-card' + (rc.ok ? '' : ' card-locked');
-    card.innerHTML = `<div class="card-head"><div class="card-icon">${def.icon}</div><div class="card-title"><h3>${def.name}</h3><small>Nivel actual</small></div><div class="card-level">Nv ${level}</div></div><div class="card-desc">${def.desc}</div>${statsHtml}<div class="card-cost"><small style="width:100%;color:var(--mk-muted)">Coste nivel ${level + 1}:</small>${costChips.join('')}</div>${actionHtml}`;
+    card.innerHTML = `<div class="card-head">${defIconHtml(def)}<div class="card-title"><h3>${def.name}</h3><small>Nivel actual</small></div><div class="card-level">Nv ${level}</div></div><div class="card-desc">${escapeHtml(def.desc || '')}</div>${effect}${statsHtml}<div class="card-cost"><small style="width:100%;color:var(--mk-muted)">Coste nivel ${level + 1}:</small>${costChipsHtml(planet, cost)}</div>${actionHtml}`;
     container.appendChild(card);
   });
   container.querySelectorAll('.btn-upgrade-fac').forEach(btn => {
@@ -2007,7 +2204,7 @@ function renderResearch() {
   const planet = getCurrentPlanet(); if (!planet) return;
   const statusEl = $('#research-status'); statusEl.innerHTML = '';
   if (planet.researchQueue.length === 0) { statusEl.className = 'research-status empty'; statusEl.innerHTML = `<div class="rs-icon">🔬</div><div class="rs-info"><strong>Laboratorio inactivo</strong><small>Sin investigaciones en curso</small></div>`; }
-  else { const job = planet.researchQueue[0], def = RESEARCH[job.research]; statusEl.className = 'research-status'; statusEl.innerHTML = `<div class="rs-icon">${def.icon}</div><div class="rs-info"><strong>${def.name} → Nivel ${job.levelTo}</strong><small>${def.desc}</small><div class="progress-bar"><div style="width:${calcProgress(job)}%"></div></div></div><div class="rs-time">${fmtTime(job.finishAt - now())}</div>`; }
+  else { const job = planet.researchQueue[0], def = RESEARCH[job.research]; statusEl.className = 'research-status'; statusEl.innerHTML = `<div class="rs-icon">${def.icon}</div><div class="rs-info"><strong>${def.name} → Nivel ${job.levelTo}</strong><small>${escapeHtml(def.desc || '')}</small><div class="progress-bar"><div style="width:${calcProgress(job)}%"></div></div></div><div class="rs-time">${fmtTime(job.finishAt - now())}</div>`; }
   const container = $('#research-cards'); container.innerHTML = '';
   Object.keys(RESEARCH).forEach(key => {
     const def = RESEARCH[key]; const level = planet.research[key] || 0;
@@ -2015,20 +2212,21 @@ function renderResearch() {
     const queued = planet.researchQueue.some(q => q.research === key);
     const labBusy = planet.researchQueue.length > 0 && !queued;
     const canAffordNow = canAfford(planet, cost);
-    const costChips = [];
-    for (const k in cost) if (cost[k] > 0) { const ok = (planet.resources[k] || 0) >= cost[k]; costChips.push(`<span class="cost-chip ${ok ? 'ok' : 'insufficient'}">${RES_META[k].icon} ${fmt(cost[k])}</span>`); }
+    const maxed = def.maxLevel && def.maxLevel < 255 && level >= def.maxLevel;
     let actionHtml;
     if (queued) { const job = planet.researchQueue.find(q => q.research === key); actionHtml = `<div class="card-progress">Investigando nv ${job.levelTo} · ${fmtTime(job.finishAt - now())}</div><div class="progress-bar"><div style="width:${calcProgress(job)}%"></div></div>`; }
     else {
       let disabled = false, reason = '';
       if (!rc.ok) { disabled = true; reason = rc.msg; }
+      else if (maxed) { disabled = true; reason = 'Nivel máximo alcanzado'; }
       else if (labBusy) { disabled = true; reason = 'Laboratorio ocupado'; }
-      else if (!canAffordNow) { disabled = true; reason = 'Recursos insuficientes'; }
-      const timeMs = researchTimeForLevel(def, level, planet.buildings.lab || 0);
+      else if (!canAffordNow) { disabled = true; reason = cost.energy ? 'Energía insuficiente' : 'Recursos insuficientes'; }
+      const timeMs = researchTimeForLevel(def, level, planetResearchCtx(planet));
       actionHtml = `${rc.ok ? '' : `<div class="card-req">⚠ ${rc.msg}</div>`}<div class="card-action"><button type="button" class="mk-btn mk-btn-primary mk-btn-block btn-research" data-research="${key}" ${disabled ? 'disabled' : ''}>${disabled ? reason : 'INVESTIGAR · ' + fmtTime(timeMs)}</button></div>`;
     }
+    const maxLabel = def.maxLevel && def.maxLevel < 255 ? `<small>Nivel actual · máx ${def.maxLevel}</small>` : '<small>Nivel actual</small>';
     const card = document.createElement('div'); card.className = 'card mk-card' + (rc.ok ? '' : ' card-locked');
-    card.innerHTML = `<div class="card-head"><div class="card-icon">${def.icon}</div><div class="card-title"><h3>${def.name}</h3><small>Nivel actual</small></div><div class="card-level">Nv ${level}</div></div><div class="card-desc">${def.desc}</div><div class="card-cost"><small style="width:100%;color:var(--mk-muted)">Coste nivel ${level + 1}:</small>${costChips.join('')}</div>${actionHtml}`;
+    card.innerHTML = `<div class="card-head">${defIconHtml(def)}<div class="card-title"><h3>${def.name}</h3>${maxLabel}</div><div class="card-level">Nv ${level}</div></div><div class="card-desc">${escapeHtml(def.desc || '')}</div><div class="card-cost"><small style="width:100%;color:var(--mk-muted)">Coste nivel ${level + 1}:</small>${costChipsHtml(planet, cost)}</div>${actionHtml}`;
     container.appendChild(card);
   });
   container.querySelectorAll('.btn-research').forEach(btn => {
@@ -2042,23 +2240,22 @@ function renderResearch() {
 function renderShipyard() {
   const planet = getCurrentPlanet(); if (!planet) return;
   const statusEl = $('#shipyard-status'); statusEl.innerHTML = '';
-  if (planet.shipQueue.length === 0) { statusEl.className = 'research-status empty'; statusEl.innerHTML = `<div class="rs-icon">🚀</div><div class="rs-info"><strong>Astillero inactivo</strong><small>Sin fabricación en curso</small></div>`; }
-  else { const job = planet.shipQueue[0], def = SHIPS[job.ship]; if (def) { statusEl.className = 'research-status'; statusEl.innerHTML = `<div class="rs-icon">${def.icon}</div><div class="rs-info"><strong>${job.qty} × ${def.name}</strong><small>En fabricación</small><div class="progress-bar"><div style="width:${calcProgress(job)}%"></div></div></div><div class="rs-time">${fmtTime(job.finishAt - now())}</div>`; } else { statusEl.className = 'research-status empty'; statusEl.innerHTML = `<div class="rs-icon">🚀</div><div class="rs-info"><strong>Astillero inactivo</strong></div>`; } }
+  if (planet.shipQueue.length === 0) { statusEl.className = 'research-status empty'; statusEl.innerHTML = `<div class="rs-icon">🚀</div><div class="rs-info"><strong>Hangar inactivo</strong><small>Sin fabricación en curso</small></div>`; }
+  else { const job = planet.shipQueue[0], def = SHIPS[job.ship]; if (def) { statusEl.className = 'research-status'; statusEl.innerHTML = `<div class="rs-icon">${def.icon}</div><div class="rs-info"><strong>${job.qty} × ${def.name}</strong><small>En fabricación</small><div class="progress-bar"><div style="width:${calcProgress(job)}%"></div></div></div><div class="rs-time">${fmtTime(job.finishAt - now())}</div>`; } else { statusEl.className = 'research-status empty'; statusEl.innerHTML = `<div class="rs-icon">🚀</div><div class="rs-info"><strong>Hangar inactivo</strong></div>`; } }
   const container = $('#shipyard-cards'); container.innerHTML = '';
+  const catNames = { transport: 'Transporte', military: 'Militar', special: 'Especial' };
   Object.keys(SHIPS).forEach(key => {
     const def = SHIPS[key]; const owned = planet.ships[key] || 0;
     const rc = checkRequirements(planet, def.req);
     const canAffordOne = canAfford(planet, def.cost);
     const queued = planet.shipQueue.find(q => q.ship === key);
-    const costChips = [];
-    for (const k in def.cost) if (def.cost[k] > 0) { const ok = (planet.resources[k] || 0) >= def.cost[k]; costChips.push(`<span class="cost-chip ${ok ? 'ok' : 'insufficient'}">${RES_META[k].icon} ${fmt(def.cost[k])}</span>`); }
-    const stats = `<div class="stat"><span>Ataque</span><strong>${fmt(def.attack)}</strong></div><div class="stat"><span>Escudo</span><strong>${fmt(def.shield)}</strong></div><div class="stat"><span>Blindaje</span><strong>${fmt(def.armor)}</strong></div><div class="stat"><span>Carga</span><strong>${fmt(def.cargo)}</strong></div><div class="stat"><span>Velocidad</span><strong>${fmt(def.speed)}</strong></div><div class="stat"><span>En propiedad</span><strong>${owned}</strong></div>`;
+    const stats = `<div class="card-stats"><div class="stat"><span>Ataque</span><strong>${fmt(def.attack)}</strong></div><div class="stat"><span>Escudo</span><strong>${fmt(def.shield)}</strong></div><div class="stat"><span>Blindaje</span><strong>${fmt(def.armor)}</strong></div><div class="stat"><span>Velocidad</span><strong>${fmt(def.speed)}</strong></div><div class="stat"><span>Carga</span><strong>${fmt(def.cargo)}</strong></div><div class="stat"><span>Consumo</span><strong>${fmt(def.fuel)}</strong></div><div class="stat"><span>Motor</span><strong>${escapeHtml(def.motorText || '—')}</strong></div><div class="stat"><span>En propiedad</span><strong>${owned}</strong></div></div>`;
     let actionHtml;
     if (queued) actionHtml = `<div class="card-progress">Fabricando ${queued.qty} · ${fmtTime(queued.finishAt - now())}</div><div class="progress-bar"><div style="width:${calcProgress(queued)}%"></div></div>`;
     else if (!rc.ok) actionHtml = `<div class="card-req">⚠ ${rc.msg}</div>`;
     else actionHtml = `<div class="qty-input"><button type="button" data-qty="1" data-target="${key}">1</button><button type="button" data-qty="5" data-target="${key}">5</button><button type="button" data-qty="10" data-target="${key}">10</button><input class="mk-input" type="number" min="1" value="1" inputmode="numeric" data-qty-input="${key}"></div><div class="card-action"><button type="button" class="mk-btn mk-btn-primary mk-btn-block btn-build-ship" data-ship="${key}" ${canAffordOne ? '' : 'disabled'}>${canAffordOne ? 'FABRICAR' : 'Recursos insuficientes'}</button></div>`;
     const card = document.createElement('div'); card.className = 'card mk-card' + (rc.ok ? '' : ' card-locked');
-    card.innerHTML = `<div class="card-head"><div class="card-icon">${def.icon}</div><div class="card-title"><h3>${def.name}</h3><small>${def.category}</small></div></div><div class="card-stats">${stats}</div><div class="card-cost">${costChips.join('')}</div>${actionHtml}`;
+    card.innerHTML = `<div class="card-head">${defIconHtml(def)}<div class="card-title"><h3>${def.name}</h3><small>${catNames[def.category] || def.category || ''}</small></div></div><div class="card-desc">${escapeHtml(def.desc || '')}</div>${stats}${rapidFireText(def)}<div class="card-cost">${costChipsHtml(planet, def.cost)}</div>${actionHtml}`;
     container.appendChild(card);
   });
   container.querySelectorAll('[data-qty]').forEach(btn => { btn.addEventListener('click', () => { const inp = container.querySelector(`[data-qty-input="${btn.dataset.target}"]`); if (inp) inp.value = btn.dataset.qty; }); });
@@ -2075,23 +2272,31 @@ function renderShipyard() {
 function renderDefenses() {
   const planet = getCurrentPlanet(); if (!planet) return;
   const statusEl = $('#def-status'); statusEl.innerHTML = '';
-  if (planet.defenseQueue.length === 0) { statusEl.className = 'research-status empty'; statusEl.innerHTML = `<div class="rs-icon">🛡</div><div class="rs-info"><strong>Centro de defensa inactivo</strong><small>Sin construcción en curso</small></div>`; }
+  if (planet.defenseQueue.length === 0) { statusEl.className = 'research-status empty'; statusEl.innerHTML = `<div class="rs-icon">🛡</div><div class="rs-info"><strong>Defensa planetaria inactiva</strong><small>Sin construcción en curso</small></div>`; }
   else { const job = planet.defenseQueue[0], def = DEFENSES[job.defense]; statusEl.className = 'research-status'; statusEl.innerHTML = `<div class="rs-icon">${def.icon}</div><div class="rs-info"><strong>${job.qty} × ${def.name}</strong><small>En construcción</small><div class="progress-bar"><div style="width:${calcProgress(job)}%"></div></div></div><div class="rs-time">${fmtTime(job.finishAt - now())}</div>`; }
   const container = $('#def-cards'); container.innerHTML = '';
+  const siloCap = (planet.buildings.silo || 0) * 10;
+  const siloUsed = missileSpaceUsed(planet);
   Object.keys(DEFENSES).forEach(key => {
     const def = DEFENSES[key]; const owned = planet.defenses[key] || 0;
     const rc = checkRequirements(planet, def.req);
     const canAffordOne = canAfford(planet, def.cost);
     const queued = planet.defenseQueue.find(q => q.defense === key);
-    const costChips = [];
-    for (const k in def.cost) if (def.cost[k] > 0) { const ok = (planet.resources[k] || 0) >= def.cost[k]; costChips.push(`<span class="cost-chip ${ok ? 'ok' : 'insufficient'}">${RES_META[k].icon} ${fmt(def.cost[k])}</span>`); }
-    const stats = `<div class="stat"><span>Ataque</span><strong>${fmt(def.attack)}</strong></div><div class="stat"><span>Escudo</span><strong>${fmt(def.shield)}</strong></div><div class="stat"><span>Blindaje</span><strong>${fmt(def.armor)}</strong></div><div class="stat"><span>En propiedad</span><strong>${owned}</strong></div>`;
+    const maxed = def.max && owned >= def.max;
+    const siloFull = def.missile && (siloCap <= 0 || siloUsed + (def.space || 1) > siloCap);
+    const stats = `<div class="card-stats"><div class="stat"><span>Ataque</span><strong>${fmt(def.attack)}</strong></div><div class="stat"><span>Escudo</span><strong>${fmt(def.shield)}</strong></div><div class="stat"><span>Blindaje</span><strong>${fmt(def.armor)}</strong></div><div class="stat"><span>En propiedad</span><strong>${owned}</strong></div></div>`;
+    const extra = [];
+    if (def.max) extra.push(`Máximo por planeta: ${def.max}`);
+    if (def.missile) extra.push(`Ocupa ${def.space || 1} de espacio de silo · Silo: ${fmt(siloUsed)}/${fmt(siloCap)}`);
+    const extraHtml = extra.length ? `<div class="card-effect">${extra.join(' · ')}</div>` : '';
     let actionHtml;
     if (queued) actionHtml = `<div class="card-progress">Construyendo ${queued.qty} · ${fmtTime(queued.finishAt - now())}</div><div class="progress-bar"><div style="width:${calcProgress(queued)}%"></div></div>`;
     else if (!rc.ok) actionHtml = `<div class="card-req">⚠ ${rc.msg}</div>`;
+    else if (maxed) actionHtml = `<div class="card-req">Máximo ${def.max} por planeta</div>`;
+    else if (siloFull) actionHtml = `<div class="card-req">⚠ ${def.missile && siloCap <= 0 ? 'Requiere Silo' : 'Silo lleno'}</div>`;
     else actionHtml = `<div class="qty-input"><button type="button" data-dqty="1" data-target="${key}">1</button><button type="button" data-dqty="5" data-target="${key}">5</button><button type="button" data-dqty="10" data-target="${key}">10</button><input class="mk-input" type="number" min="1" value="1" inputmode="numeric" data-dqty-input="${key}"></div><div class="card-action"><button type="button" class="mk-btn mk-btn-primary mk-btn-block btn-build-def" data-defense="${key}" ${canAffordOne ? '' : 'disabled'}>${canAffordOne ? 'CONSTRUIR' : 'Recursos insuficientes'}</button></div>`;
     const card = document.createElement('div'); card.className = 'card mk-card' + (rc.ok ? '' : ' card-locked');
-    card.innerHTML = `<div class="card-head"><div class="card-icon">${def.icon}</div><div class="card-title"><h3>${def.name}</h3></div></div><div class="card-stats">${stats}</div><div class="card-cost">${costChips.join('')}</div>${actionHtml}`;
+    card.innerHTML = `<div class="card-head">${defIconHtml(def)}<div class="card-title"><h3>${def.name}</h3><small>${def.missile ? 'Misil' : 'Defensa'}</small></div></div><div class="card-desc">${escapeHtml(def.desc || '')}</div>${stats}${rapidFireText(def)}${extraHtml}<div class="card-cost">${costChipsHtml(planet, def.cost)}</div>${actionHtml}`;
     container.appendChild(card);
   });
   container.querySelectorAll('[data-dqty]').forEach(btn => { btn.addEventListener('click', () => { const inp = container.querySelector(`[data-dqty-input="${btn.dataset.target}"]`); if (inp) inp.value = btn.dataset.dqty; }); });
@@ -2132,6 +2337,7 @@ function renderMoonView() {
   const mEco = getMoonEconomy(moon, planet);
   const mUsed = getMoonUsedFields(moon);
   const mTotal = getMoonTotalFields(moon);
+  const moonStats = Object.keys(MOON_BUILDINGS).map(k => `<div class="stat"><span>${MOON_BUILDINGS[k].name}</span><strong>Nv ${moon.buildings[k] || 0}</strong></div>`).join('');
 
   let html = `
     <div class="moon-head-row">
@@ -2143,14 +2349,7 @@ function renderMoonView() {
         ${mEco.energyBalance < 0 ? '<small style="color:var(--g-danger)">⚠ Déficit energético</small>' : ''}
       </div>
     </div>
-    <div class="moon-stats">
-      <div class="stat"><span>Base Lunar</span><strong>Nv ${moon.buildings.lunar_base || 0}</strong></div>
-      <div class="stat"><span>Fábrica de Robots</span><strong>Nv ${moon.buildings.robot_factory || 0}</strong></div>
-      <div class="stat"><span>Astillero Lunar</span><strong>Nv ${moon.buildings.lunar_shipyard || 0}</strong></div>
-      <div class="stat"><span>Puerta de Salto</span><strong>Nv ${moon.buildings.jump_gate || 0}</strong></div>
-      <div class="stat"><span>Sensor Fásico</span><strong>Nv ${moon.buildings.phalanx || 0}</strong></div>
-      <div class="stat"><span>Terraformación</span><strong>Nv ${moon.buildings.lunar_terraform || 0}</strong></div>
-    </div>
+    <div class="moon-stats">${moonStats}</div>
     <h3 style="font-size:14px;color:var(--mk-fg);margin-top:14px">🏗 Edificios lunares</h3>
     <div class="cards-grid" id="moon-buildings-cards"></div>
   `;
@@ -2166,12 +2365,7 @@ function renderMoonView() {
     const rc = checkRequirements(moon, def.req);
     const noFields = mUsed >= mTotal && !queued;
     const canAffordNow = planet ? canAfford(planet, cost) : false;
-    const costChips = [];
-    for (const k in cost) if (cost[k] > 0) {
-      const ok = planet && (planet.resources[k] || 0) >= cost[k];
-      costChips.push(`<span class="cost-chip ${ok ? 'ok' : 'insufficient'}">${RES_META[k].icon} ${fmt(cost[k])}</span>`);
-    }
-    const timeMs = buildTimeForLevel(def, level, (moon.buildings.robot_factory || 0) + 1);
+    const timeMs = buildTimeForLevel(def, level, planetBuildCtx(planet));
     let actionHtml;
     if (queued) actionHtml = `<div class="card-progress" data-q-building="${key}">Mejorando a nv ${queued.levelTo} · <span class="q-time">${fmtTime(queued.finishAt - now())}</span></div><div class="progress-bar" data-q-bar="${key}"><div style="width:${calcProgress(queued)}%"></div></div>`;
     else {
@@ -2183,7 +2377,7 @@ function renderMoonView() {
     }
     const card = document.createElement('div');
     card.className = 'card mk-card' + (rc.ok ? '' : ' card-locked');
-    card.innerHTML = `<div class="card-head"><div class="card-icon">${def.icon}</div><div class="card-title"><h3>${def.name}</h3><small>Nivel actual</small></div><div class="card-level">Nv ${level}</div></div><div class="card-desc">${def.desc}</div><div class="card-cost"><small style="width:100%;color:var(--mk-muted)">Coste nivel ${level + 1}:</small>${costChips.join('')}</div>${actionHtml}`;
+    card.innerHTML = `<div class="card-head">${defIconHtml(def)}<div class="card-title"><h3>${def.name}</h3><small>Nivel actual · se paga desde el planeta base</small></div><div class="card-level">Nv ${level}</div></div><div class="card-desc">${escapeHtml(def.desc || '')}</div><div class="card-cost"><small style="width:100%;color:var(--mk-muted)">Coste nivel ${level + 1}:</small>${costChipsHtml(planet, cost)}</div>${actionHtml}`;
     cardsContainer.appendChild(card);
   });
   cardsContainer.querySelectorAll('.btn-moon-upgrade').forEach(btn => {
@@ -2210,7 +2404,8 @@ function renderFleetShips() {
     chip.type = 'button';
     chip.className = 'fleet-ship-chip' + (count === 0 ? ' empty' : '');
     chip.dataset.ship = key;
-    chip.innerHTML = `<span class="fsc-icon">${def.icon}</span><span class="fsc-name">${def.name}</span><span class="fsc-count">${count}</span>`;
+    const imgHtml = def.img ? `<img src="${def.img}" alt="" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'"><span class="fsc-emoji" style="display:none">${def.icon}</span>` : `<span class="fsc-emoji">${def.icon}</span>`;
+    chip.innerHTML = `<span class="fsc-icon">${imgHtml}</span><span class="fsc-name">${def.name}</span><span class="fsc-count">${count}</span>`;
     if (count > 0) chip.addEventListener('click', () => {
       if (ui.selectedShips[key]) { delete ui.selectedShips[key]; chip.classList.remove('selected'); }
       else { ui.selectedShips[key] = count; chip.classList.add('selected'); }
@@ -2219,6 +2414,7 @@ function renderFleetShips() {
     container.appendChild(chip);
   });
 }
+
 function renderFleetForm() {
   const missionSel = $('#fleet-mission'); const hint = $('#fleet-mission-hint');
   const updateHint = () => {
@@ -2228,7 +2424,7 @@ function renderFleetForm() {
       transport:'Transporta recursos al destino (las naves regresan vacías).',
       deploy:'Mueve naves y recursos a otro planeta TUYO. Las naves quedan en el destino.',
       colonize:'Requiere colonizador y Tecnología de Colonización.',
-      recycle:'Recoge escombros del destino con recicladores o recolectores.',
+      recycle:'Recoge escombros del destino con recicladores o recicladores grandes.',
       explore:'Exploración: devuelve recursos aleatorios.'
     }[missionSel.value] || '';
   };
@@ -2250,15 +2446,15 @@ function updateFleetSummary() {
       const hasSonda = (planet.ships.sonda_espionaje || 0) > 0;
       warn = hasSonda
         ? '👉 Selecciona la <strong>sonda de espionaje</strong> en la lista de naves'
-        : '⚠ No tienes sondas. Investiga <strong>Espionaje nv 1</strong> y fabrica una sonda en el <strong>Astillero</strong>.';
+        : '⚠ No tienes sondas. Investiga <strong>Espionaje nv 1</strong> y fabrica una sonda en el <strong>Hangar</strong>.';
     } else if (mission === 'colonize') {
       const hasCol = (planet.ships.colonizador || 0) > 0;
       warn = hasCol
         ? '👉 Selecciona el <strong>colonizador</strong>'
         : '⚠ Necesitas un <strong>colonizador</strong> (requiere Tecnología de Colonización)';
     } else if (mission === 'recycle') {
-      const hasRec = (planet.ships.reciclador || 0) > 0 || (planet.ships.recolector || 0) > 0;
-      warn = hasRec ? '👉 Selecciona el <strong>reciclador</strong> o el <strong>recolector</strong>' : '⚠ Necesitas un <strong>reciclador</strong> o un <strong>recolector</strong>';
+      const hasRec = (planet.ships.reciclador || 0) > 0 || (planet.ships.reciclador_grande || 0) > 0;
+      warn = hasRec ? '👉 Selecciona el <strong>reciclador</strong> o el <strong>reciclador grande</strong>' : '⚠ Necesitas un <strong>reciclador</strong> o un <strong>reciclador grande</strong>';
     }
     summary.innerHTML = `<div class="fs-row"><span>Selecciona naves para ver estimación</span></div>`
       + (warn ? `<div class="fs-row"><span style="color:var(--g-warn)">${warn}</span></div>` : '');

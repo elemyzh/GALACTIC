@@ -7,7 +7,7 @@ consulta [ROADMAP.md](ROADMAP.md).
 ## 1. Concepto
 
 **Galactic Empire: Conquest** es un juego de estrategia espacial 4X (explorar,
-expandir, explotar y exterminar) para un solo jugador contra 12 imperios
+expandir, explotar y exterminar) para un solo jugador contra **4 imperios**
 controlados por la IA. Empiezas con un planeta, una pequeña economía y mucho
 espacio por conquistar: **3 galaxias, 10 sistemas por galaxia y 9 posiciones
 por sistema (270 planetas en total)**.
@@ -22,16 +22,17 @@ aliarte con otros imperios y dominar la clasificación galáctica.
    guarda automáticamente en el navegador (IndexedDB con respaldo en
    `localStorage`).
 2. **Mira tu planeta**: en *Visión general* verás temperatura, campos libres,
-   producción y el balance de energía.
-3. **Construye minas y energía**: empieza por la **Mina de Hierro**, la **Mina
-   de Cristal** y la **Planta Solar**. Si la energía consumida supera la
-   producida, la producción se ralentiza y aparece una alerta.
+   producción, materia oscura y el balance de energía.
+3. **Construye minas y energía**: empieza por la **Mina de Niobio**, la **Mina
+   de Germanio**, el **Sintetizador de Deuterio** y la **Planta de Energía
+   Solar**. Si la energía consumida supera la producida, la producción se
+   ralentiza y aparece una alerta.
 4. **Construye almacenes** para no perder producción cuando los recursos llegan
    al tope (el contador se marca en amarillo).
 5. **Investiga** en el laboratorio: las tecnologías desbloquean naves, defensas
-   y mejoras de producción.
-6. **Fabrica naves** en la fábrica y el astillero, y **defensas** en el centro
-   de defensa.
+   y mejoras de producción, velocidad, ataque, escudo y blindaje.
+6. **Levanta la Fábrica de Robots y el Hangar**: el Hangar fabrica naves,
+   defensas y misiles; la Fábrica de Robots acelera la construcción.
 7. **Explora la galaxia**: cambia entre galaxias y sistemas, revisa planetas
    vacíos y envía un **colonizador** si tienes campos y recursos suficientes.
 
@@ -43,17 +44,20 @@ aliarte con otros imperios y dominar la clasificación galáctica.
 
 | Recurso | Símbolo | Uso principal |
 |---|---|---|
-| Hierro | ⛏ | Estructuras, naves y defensas |
-| Cristal | 💎 | Investigación, naves y edificios avanzados |
-| Deuterio | ⚗ | Naves avanzadas, investigación y combustible |
+| Niobio | ⛏ | Estructuras, naves y defensas |
+| Germanio | 💎 | Investigación, naves y edificios avanzados |
+| Deuterio | ⚗ | Naves avanzadas, investigación, combustible y planta de energía |
 | Norio | ⬢ | Tecnología y estructuras de alto nivel |
+| Materia oscura | 🌑 | Defensas avanzadas (Plataforma Orbital) y hallazgos de expedición |
 | Energía | ⚡ | Limita la producción de minas y el consumo de instalaciones |
 
 - **Capacidad**: cada recurso tiene un límite que crece con su almacén.
 - **Temperatura**: el planeta define bonificaciones a la **Planta Solar**
-  (planetas calientes) y a la **Mina de Deuterio** (planetas fríos).
+  (planetas calientes) y al **Sintetizador de Deuterio** (planetas fríos).
 - **Campos**: cada planeta tiene un número limitado de campos. Cada nivel de
-  edificio ocupa campos; la **Terraformación** añade +10 campos por nivel.
+  edificio ocupa campos; el **Terraformer** añade +7 campos por nivel.
+- **Materia oscura**: se obtiene con **Recolectores de Materia Oscura** si el
+  planeta tiene luna, y en expediciones de nivel alto.
 
 ### Temperaturas y bonificaciones
 
@@ -68,84 +72,108 @@ aliarte con otros imperios y dominar la clasificación galáctica.
 | 8 | Muy frío | −15 % | +35 % |
 | 9 | Extremadamente frío | −20 % | +45 % |
 
-## 4. Edificios (15)
+## 4. Edificios (18)
 
 ### Producción y energía
 
-| Edificio | Icono | Qué hace |
-|---|---|---|
-| Mina de Hierro | ⛏ | Produce hierro |
-| Mina de Cristal | 💎 | Produce cristal |
-| Mina de Deuterio | ⚗ | Produce deuterio (mejor en planetas fríos) |
-| Mina de Norio | ⬢ | Produce norio |
-| Planta Solar | ⚡ | Genera energía (mejor en planetas calientes) |
+| Edificio | Qué hace |
+|---|---|
+| Mina de Niobio | Produce niobio (mejor con Producción de Metales) |
+| Mina de Germanio | Produce germanio (mejor con Producción de Cristales) |
+| Sintetizador de Deuterio | Produce deuterio (mejor en planetas fríos y con Producción de Hidrógenos) |
+| Mina de Norio | Produce norio (mejor con Producción de Semi Cristales) |
+| Planta de Energía Solar | Genera energía (mejor en planetas calientes y con tecnología Energía) |
+| Planta de Energía | Genera mucha energía consumiendo deuterio |
 
 ### Almacenes
 
-| Edificio | Icono | Qué hace |
-|---|---|---|
-| Depósito de Hierro | 🏛 | Aumenta la capacidad de hierro |
-| Depósito de Cristal | 🏛 | Aumenta la capacidad de cristal |
-| Depósito de Deuterio | 🏛 | Aumenta la capacidad de deuterio |
-| Depósito de Norio | 🏛 | Aumenta la capacidad de norio |
+| Edificio | Qué hace |
+|---|---|
+| Almacén de Niobio | Aumenta la capacidad de niobio |
+| Almacén de Germanio | Aumenta la capacidad de germanio |
+| Almacén de Deuterio | Aumenta la capacidad de deuterio |
+| Almacén de Norio | Aumenta la capacidad de norio |
 
 ### Instalaciones
 
-| Edificio | Icono | Qué hace |
-|---|---|---|
-| Laboratorio | 🔬 | Requisito para investigar |
-| Fábrica de Naves | 🏭 | Fabrica naves básicas y de transporte |
-| Astillero Avanzado | 🛠 | Desbloquea naves avanzadas |
-| Centro de Defensa | 🛡 | Fabrica estructuras defensivas |
-| Centro de Comunicaciones | 📡 | Requisito del Radar Interplanetario |
-| Terraformación | 🌍 | +10 campos por nivel |
-
-## 5. Investigaciones (12)
-
-| Tecnología | Efecto |
+| Edificio | Qué hace |
 |---|---|
-| Tecnología Energética | +5 % de producción solar por nivel |
-| Tecnología Minera | +5 % de producción minera por nivel |
-| Espionaje | Mejora las sondas de espionaje |
-| Computación | +1 ranura de flota por nivel (prevista; ver limitaciones) |
-| Combustión | Velocidad de naves básicas |
-| Impulso | Velocidad de cruceros |
-| Hiperespacial | Velocidad de naves grandes |
-| Láser | Requisito de cañones láser |
-| Plasma | Requisito de cañón plasma y naves avanzadas |
-| Escudos | +10 % de escudo por nivel |
-| Blindaje | +10 % de blindaje por nivel |
-| Colonización | +1 planeta máximo por nivel |
+| Laboratorio de Investigación | Requisito para investigar; −10 % de tiempo de investigación por nivel |
+| Fábrica de Robots | −8 % de tiempo de construcción de estructuras por nivel |
+| Hangar | Fabrica naves, defensas y misiles; −10 % de tiempo por nivel |
+| Fábrica de Nanobots | −15 % de tiempo en estructuras, naves y defensas por nivel |
+| Universidad | −8 % de tiempo de investigación por nivel |
+| Terraformer | +7 campos por nivel |
+| Embajada | +10.000 deuterio/h por nivel |
+| Silo | Almacena 5 misiles interplanetarios o 10 de intercepción por nivel |
+
+Cada edificio tiene su propia imagen y descripción extraídas de la wiki, y su
+coste crece según su factor de nivel (×2 en la mayoría, ×1.8 en la Planta de
+Energía, ×2.2 en la Universidad, etc.).
+
+## 5. Investigaciones (22)
+
+| Tecnología | Efecto principal |
+|---|---|
+| Espionaje | Mejora el nivel de información y reduce la detección de sondas |
+| Computación | Requisito de naves y edificios avanzados |
+| Militar | +10 % de ataque de naves y defensas por nivel |
+| Defensa | +10 % de escudo de naves y defensas por nivel |
+| Blindaje | +10 % de blindaje de naves y defensas por nivel |
+| Energía | +5 % de producción de energía por nivel; requisito de tecnologías avanzadas |
+| Hiperespacio | Requisito de motores y naves avanzadas |
+| Motores de Combustión | +10 % de velocidad para naves con motor de combustión por nivel |
+| Motores de Impulso | +20 % de velocidad para naves con motor de impulso por nivel |
+| Propulsores Hiperespaciales | +30 % de velocidad para naves con motor hiperespacial por nivel |
+| Láser | Requisito de defensas láser y naves avanzadas |
+| Iónica | Requisito de Cañones Iónicos y tecnología Plasma |
+| Plasma | Requisito de Cañones de Plasma y naves avanzadas |
+| Redes Intergalácticas | Enlaza laboratorios de otros planetas (+1 por nivel) |
+| Expedición | Desbloquea la misión de exploración y mejora sus hallazgos |
+| Producción de Metales | +2 % de producción de niobio por nivel |
+| Producción de Cristales | +2 % de producción de germanio por nivel |
+| Producción de Hidrógenos | +2 % de producción de deuterio por nivel |
+| Producción de Semi Cristales | +2 % de producción de norio por nivel |
+| Manipulación de la Materia | Máximo nivel 5; requisito del Recolector de Materia Oscura |
+| Tecnología de Gravitón | Cuesta 300.000 de energía por nivel (×3); requisito de naves y defensas de final de partida |
+| Colonización | +1 planeta máximo por nivel (tecnología propia del juego) |
 
 > Las investigaciones se realizan en la cola del laboratorio y se pueden ver
-> desde la vista *Investigaciones*. Cada planeta tiene su propia copia de la
-> investigación.
+> desde la vista *Investigaciones*. Cada planeta tiene su propia copia de las
+> investigaciones; la Universidad y los laboratorios enlazados por Redes
+> reducen el tiempo.
 
-## 6. Naves (15) y misiones de flota
+## 6. Naves (19) y misiones de flota
 
 ### Naves
 
 | Nave | Categoría | Rol |
 |---|---|---|
-| Carguero Pequeño | Transporte | Transporte básico de recursos |
-| Carguero Grande | Transporte | Gran capacidad de carga |
-| Cazador Ligero | Militar | Nave de combate básica |
-| Cazador Pesado | Militar | Combate medio |
-| Crucero | Militar | Nave equilibrada y rápida |
-| Nave de Batalla | Militar | Combate pesado |
-| Acorazado | Militar | Gran potencia ofensiva |
-| Bombardero | Militar | Ataque pesado contra defensas |
-| Destructor | Militar | Nave de línea avanzada |
-| Estrella de la Muerte | Militar | Supernave de final de partida |
-| Sonda de Espionaje | Especial | Obtiene informes de planetas |
-| Colonizador | Especial | Coloniza planetas vacíos |
-| Reciclador | Especial | Recoge escombros de combate |
-| Explorador | Especial | Explora sistemas y encuentra recursos |
-| Recolector | Especial | Alternativa económica para reciclar escombros |
+| Fragatas Pequeñas | Transporte | Transporte básico; mejora su motor con Impulso 5 |
+| Fragatas Medianas | Transporte | Gran capacidad de carga |
+| Cazadores Ligeros | Militar | Nave de combate básica |
+| Cazadores Pesados | Militar | Combate medio |
+| Cruceros Ligeros | Militar | Nave equilibrada y rápida |
+| Cruceros Pesados | Militar | Combate pesado |
+| Acorazados | Militar | Gran potencia ofensiva |
+| Bombarderos | Militar | Ataque pesado contra defensas; mejora con Hiperespacio 8 |
+| Destructores | Militar | Nave de línea avanzada |
+| Estrellas de la Muerte | Militar | Supernave de final de partida |
+| Novas | Militar | Nave capital de guerra |
+| Nodras | Militar | Nave capital de destrucción masiva |
+| Sondas de Espionaje | Especial | Obtienen informes de planetas |
+| Colonizadores | Especial | Colonizan planetas vacíos |
+| Recicladores | Especial | Recogen escombros de combate |
+| Recicladores Grandes | Especial | Recicladores de gran capacidad |
+| Satélites Solares | Especial | Aportan energía al planeta según su temperatura |
+| Recolectores de Materia Oscura | Especial | Producen materia oscura si el planeta tiene luna |
+| Fragatas Grandes | Transporte | Gran transporte de alto nivel |
 
-Cada nave consume **combustible** (deuterio) según la distancia y tiene
-requisitos de edificios e investigación. El tiempo de viaje depende de la
-velocidad de la flota y de la distancia entre coordenadas.
+Cada ficha muestra **ataque, escudo, casco, velocidad, carga, consumo, motor y
+fuego rápido** contra otras naves o defensas. El fuego rápido permite repetir
+disparos contra el tipo de objetivo indicado. Cada nave consume **combustible**
+(deuterio) según la distancia y tiene requisitos de Hangar e investigación. El
+tiempo de viaje depende del motor, la velocidad de la flota y la distancia.
 
 ### Misiones
 
@@ -159,8 +187,9 @@ misión y la carga a transportar:
 - **Transporte**: envía recursos a otro planeta tuyo.
 - **Despliegue**: mueve naves propias a otro planeta tuyo.
 - **Colonización**: un colonizador convierte un planeta vacío en colonia.
-- **Reciclaje**: recoge escombros de un planeta con reciclador o recolector.
-- **Exploración**: busca recursos o hallazgos en el sistema.
+- **Reciclaje**: recoge escombros con un reciclador o reciclador grande.
+- **Exploración**: requiere tecnología Expedición 1 y devuelve recursos
+  (posible materia oscura en niveles altos).
 
 Las flotas activas muestran el tiempo restante, la ruta y el progreso; se
 pueden **cancelar** antes de que lleguen (salvo las de regreso). La barra de
@@ -182,43 +211,59 @@ en el selector del planeta activo (icono de ubicación en la barra superior).
 
 ### Lunas
 
-Cuando combates en un planeta tuyo (defendiéndolo o atacando desde él) y se
-acumulan **escombros suficientes (a partir de 50 000)** puede formarse una
-luna con cierta probabilidad. Si se forma, el juego te pide ponerle un nombre.
-La luna tiene sus propios campos y edificios:
+Cuando combates en un planeta tuyo y se acumulan **escombros suficientes (a
+partir de 50 000)** puede formarse una luna con cierta probabilidad. Si se
+forma, el juego te pide ponerle un nombre. La luna obtiene el 50 % de la
+energía del planeta y tiene sus propios campos y edificios:
 
 | Edificio lunar | Efecto actual |
 |---|---|
 | Base Lunar | Estructura base; +5 campos por nivel |
-| Fábrica de Robots | Acelera la construcción lunar |
-| Astillero Lunar | Previsto para fabricar naves en la luna (sin efecto aún) |
-| Puerta de Salto | Prevista para teletransportar flotas (sin efecto aún) |
-| Sensor Fásico | Previsto para detectar flotas (sin efecto aún) |
-| Terraformación Lunar | +10 campos lunares por nivel |
+| Sensor Phalanx | Estructura avanzada (efecto de escaneo pendiente) |
+| Salto Cuántico | Estructura avanzada (efecto de teletransporte pendiente) |
 
-## 8. Defensas (8)
+Las construcciones lunares se pagan desde el planeta base. Los
+**Recolectores de Materia Oscura** solo producen si el planeta tiene luna.
 
-Las defensas se construyen en el Centro de Defensa y se usan automáticamente
-cuando te atacan:
+## 8. Defensas (13) y misiles
 
-Lanzamisiles, Láser Ligero, Láser Pesado, Cañón Plasma, Cúpula Escudo
-Pequeña, Cúpula Escudo Grande, Antiespionaje y Radar Interplanetario.
+Las defensas se construyen en el Hangar y se usan automáticamente cuando te
+atacan:
 
-> El Radar Interplanetario y el Centro de Comunicaciones son requisitos de
-> construcción; el radar todavía no tiene una vista propia en juego.
+| Defensa | Rol |
+|---|---|
+| Lanzamisiles | Defensa básica barata |
+| Láseres Pequeños | Defensa láser ligera |
+| Láseres Grandes | Defensa láser media |
+| Cañones Iónicos | Defensa iónica |
+| Cañones de Plasma | Defensa de plasma |
+| Cañones Gauss | Defensa pesada |
+| Cúpula Pequeña de Protección | Escudo planetario (máx. 1) |
+| Cúpula Grande de Protección | Escudo planetario avanzado (máx. 1) |
+| Cúpula Externa de Protección | Escudo planetario de alto nivel (máx. 1) |
+| Cañón de Gravitón | Defensa de final de partida |
+| Plataforma de Defensa Orbital | Defensa gigante (máx. 1; cuesta 10.000 de materia oscura) |
+| Misil de Intercepción | Misil defensivo; ocupa 1 espacio de silo |
+| Misil Interplanetario | Misil de ataque; ocupa 2 espacios de silo |
 
-## 9. Alianza, comercio y clasificación
+El **Silo** aporta 10 espacios por nivel: caben 5 misiles interplanetarios o 10
+misiles de intercepción. Los misiles no combaten como unidades normales; se
+almacenan en el silo. Los misiles interplanetarios requieren Silo 4 y Motores
+de Impulso 1.
+
+## 9. Alianza, comercio, ranking y oficiales
 
 - **Alianza**: puedes crear una alianza con nombre, etiqueta de 2–5 letras y
   emblema, e invitar a imperios IA. Los rangos (Fundador, Líder, General,
-  Oficial, Miembro) son nominales por ahora. Las guerras y pactos son datos
-  reservados para versiones futuras.
+  Oficial, Miembro) son nominales por ahora.
 - **Comercio galáctico**: publica ofertas de trueque entre recursos o acepta
   ofertas de comerciantes IA. Las ofertas de IA se renuevan con el tiempo.
 - **Clasificación**: ranking por puntuación general, económica, militar o de
-  investigación. Aparecen tu imperio y los 12 imperios IA.
+  investigación. Aparecen tu imperio y los **4 imperios IA**.
 - **Mensajes**: bandeja de entrada, enviados y reportes de combate con detalle
   por ronda. Puedes redactar mensajes a otros imperios y borrar conversación.
+- **Oficiales**: los 5 oficiales de la wiki (Comandante, Geólogo, Almirante,
+  Ingeniero y Tecnócrata) **no están incluidos en esta versión**.
 
 ## 10. Interfaz
 
@@ -234,6 +279,9 @@ Pequeña, Cúpula Escudo Grande, Antiespionaje y Radar Interplanetario.
   movimiento, o reiniciar la partida.
 - **Guardado**: automático cada 30 segundos y al ocultar o cerrar la pestaña.
   También puedes exportar tu partida como archivo JSON desde Configuración.
+- **Imágenes**: cada ficha (recursos, instalaciones, investigaciones, naves,
+  defensas y luna) muestra su imagen local de `assets/img/` con carga diferida
+  y emoji de respaldo si la imagen no está disponible.
 
 ## 11. Consejos rápidos
 
@@ -243,9 +291,11 @@ Pequeña, Cúpula Escudo Grande, Antiespionaje y Radar Interplanetario.
 3. Un colonizador temprano te da más campos y más producción a largo plazo.
 4. Las sondas de espionaje son baratas: úsalas antes de atacar un planeta con
    defensas.
-5. Reciclar escombros con reciclador o recolector es una fuente extra de
+5. Reciclar escombros con reciclador o reciclador grande es una fuente extra de
    recursos después de un combate.
 6. Las defensas no generan escombros al ser destruidas, pero protegen tu
    planeta y hacen que los ataques enemigos sean más costosos.
-7. Exporta tu partida de vez en cuando si juegas en un dispositivo donde
+7. La Universidad, la Fábrica de Robots y los Nanobots reducen mucho los
+   tiempos; constrúyelos en cuanto puedas.
+8. Exporta tu partida de vez en cuando si juegas en un dispositivo donde
    puedas borrar datos del navegador.

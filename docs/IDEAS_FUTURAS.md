@@ -1,8 +1,10 @@
 # Ideas futuras — Galactic Empire: Conquest
 
-Documento de ideas y diseño para próximas versiones. **Nada de esto está
-implementado todavía**; sirve como referencia para cuando se aborde cada
-función. Para el estado actual y el resto de tareas pendientes, consulta
+Documento de ideas y diseño. Las secciones 1 (imágenes locales de la wiki),
+2 (Fábrica de Robots), 3 (Fábrica de Nanobots), 4 (tiempos de laboratorio) y
+la Nova de la sección 5 ya se implementaron en la versión actual y se conservan
+como referencia. La Supernova y los **oficiales** de la wiki siguen pendientes.
+Para el estado actual y el resto de tareas pendientes, consulta
 [ROADMAP.md](ROADMAP.md).
 
 ---
@@ -201,7 +203,8 @@ Mecánica propuesta a diseñar antes de implementar:
 
 ## 6. Relación con el resto del roadmap
 
-- Las imágenes y las nuevas naves/fábricas van después de pulir la v1 actual.
+- Las imágenes locales de la wiki, las fábricas y las nuevas naves ya están
+  integradas; quedan la Supernova y los oficiales como ideas de contenido.
 - El multijugador, la base de datos y las alertas en tiempo real siguen siendo
   la línea futura principal (ver [ROADMAP.md](ROADMAP.md)); estas ideas de
   contenido pueden entrar antes o en paralelo como mejoras de la v1.x.

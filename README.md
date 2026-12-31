@@ -8,7 +8,7 @@
 puro**, sin dependencias externas, sin CDN y sin recursos externos. Funciona
 offline abriendo `index.html` en el navegador.
 
-Empiezas con un solo planeta y tienes que crecer más rápido que **12 imperios
+Empiezas con un solo planeta y tienes que crecer más rápido que **4 imperios
 IA**: produce recursos, gestiona la energía, investiga tecnología, construye
 naves y defensas, coloniza mundos, forma lunas, comerciantes y alianzas, y
 domina la clasificación de las **3 galaxias (270 planetas)**.
@@ -26,12 +26,15 @@ domina la clasificación de las **3 galaxias (270 planetas)**.
 - **Estrategia 4X completa para un jugador**: economía, energía, campos,
   edificios, investigación, astillero, defensas, flotas, combate por rondas,
   escombros, espionaje, colonización, lunas, comercio, alianzas y ranking.
-- **12 imperios IA** con personalidad propia (pacífico, minero, investigador,
-  militar, agresivo, defensivo, colonizador) que producen, comercian y atacan.
+- **4 imperios IA** con personalidad propia (pacífico, minero, investigador,
+  militar) que producen, comercian y atacan.
 - **3 galaxias × 10 sistemas × 9 posiciones = 270 planetas** con temperatura,
   bonificaciones y campos diferentes.
-- **15 edificios**, **6 edificios lunares**, **12 investigaciones**,
-  **15 naves** y **8 defensas**.
+- **18 edificios**, **3 edificios lunares**, **22 investigaciones**,
+  **19 naves**, **13 defensas** e **imágenes locales de la wiki** para todas
+  las fichas (con emoji de respaldo).
+- **Recursos ampliados**: niobio, germanio, deuterio, norio, materia oscura y
+  energía, con plantas de energía, silos de misiles y fuego rápido en combate.
 - **Guardado automático** en IndexedDB con respaldo en `localStorage`, más
   exportación e importación de la partida en JSON.
 - **Interfaz táctil** con panel lateral, diálogos, avisos toast, iconos SVG y
@@ -75,7 +78,7 @@ solo añade su propia capa de estilos (`css/style.css`) y lógica
 |---|---|
 | Fase 1 — Núcleo (perfiles, recursos, energía, edificios, mapa, guardado) | ✅ Completa |
 | Fase 2 — Investigación, astillero, defensas, almacenes | ✅ Completa |
-| Fase 3 — Flotas, espionaje, alertas, 12 imperios IA | ✅ Completa |
+| Fase 3 — Flotas, espionaje, alertas, 4 imperios IA | ✅ Completa |
 | Fase 4 — Motor de combate y escombros | ✅ Motor completo · ⛔ Simulador cancelado · ⬜ Animación visual pendiente |
 | Fase 5 — Colonización, lunas, alianzas, comercio, clasificación | ✅ Completa (con piezas sin efecto, ver roadmap) |
 | Fase 6 — Misiones, logros, eventos, tutorial | ⬜ Pendiente |
@@ -89,20 +92,18 @@ Ideas y funciones planeadas para después, detalladas en
 **[docs/ROADMAP.md](docs/ROADMAP.md)**:
 
 - 🎯 Misiones diarias, logros, eventos galácticos y tutorial.
-- 🖼️ **Imágenes realistas** para naves, minas, tecnologías y fábricas.
-- 🤖 **Fábrica de Robots** (menos tiempo de minas, edificios y naves) y
-  **Fábrica de Nanobots** (mejora avanzada que reduce aún más esos tiempos y
-  se activa con Fábrica de Robots y Computación a niveles altos), con el
-  Laboratorio acelerando las investigaciones.
-- 🌟 **Nova** y **Supernova**, naves superiores; la Supernova podrá destruir
-  planetas.
+- 🌟 **Supernova**, nave superior capaz de destruir planetas.
+- 🧑‍🚀 **Oficiales** de la wiki (Comandante, Geólogo, Almirante, Ingeniero y
+  Tecnócrata), no incluidos en esta versión.
+- 🌐 **Redes Intergalácticas**, **Embajada** y **Silo** ya tienen efecto; faltan
+  efectos para el Sensor Phalanx y el Salto Cuántico lunares.
 - ⚔️ Animación visual de los combates.
 - 🌐 **Multijugador**: backend y **base de datos**, cuentas, mundo compartido,
   alianzas y comercio entre jugadores reales.
 - 🚨 **Alertas de ataques en tiempo real** (WebSocket/SSE/push).
 - 📱 PWA instalable, notificaciones y sincronización offline.
-- 🔧 Mejoras de equilibrio y piezas pendientes (edificios lunares avanzados,
-  radar, guerras/pactos de alianza...).
+- 🔧 Mejoras de equilibrio y piezas pendientes (Sensor Phalanx, Salto Cuántico,
+  lanzamiento de misiles, guerras/pactos de alianza...).
 
 ## 📁 Estructura del proyecto
 
@@ -135,9 +136,8 @@ presentacion/
   flujo de arranque y limitaciones conocidas.
 - [Hoja de ruta](docs/ROADMAP.md): estado actual, pendientes y futuras
   versiones (multijugador, alertas en tiempo real, base de datos...).
-- [Ideas futuras](docs/IDEAS_FUTURAS.md): imágenes para naves y edificios,
-  Fábrica de Robots, Fábrica de Nanobots, Nova y Supernova (destrucción de
-  planetas).
+- [Ideas futuras](docs/IDEAS_FUTURAS.md): referencia de imágenes, fábricas y
+  Nova/Supernova; pendientes oficiales y Supernova.
 - [Contribuir](CONTRIBUTING.md): cómo reportar bugs, proponer ideas y enviar
   pull requests.
 

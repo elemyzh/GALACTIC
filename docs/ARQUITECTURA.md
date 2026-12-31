@@ -90,7 +90,7 @@ La partida completa vive en el objeto global `state` (declarado en
 - `homeCoord`, `activeCoord`, `playerPlanets`: planeta capital, planeta
   seleccionado y planetas del jugador (clave: coordenada `G:S:P`).
 - `universe`: los 270 planetas generados de forma determinista.
-- `aiPlayers`: 12 imperios IA con tipo, economía, flota y agresividad.
+- `aiPlayers`: 4 imperios IA con tipo, economía, flota y agresividad.
 - `fleets`, `debris`, `reports`, `alerts`, `messages`, `alliance`,
   `market`, `moons`, `pendingMoons`.
 - `protectionUntil`: protección inicial tras crear la partida.
@@ -115,7 +115,12 @@ La partida completa vive en el objeto global `state` (declarado en
 
 `migrateGameIfNeeded()` completa campos que falten en partidas antiguas
 (flotas, reportes, alianzas, mercado, lunas, edificios/investigaciones por
-defecto) y elimina lunas huérfanas de planetas que ya no son del jugador.
+defecto), **recorta las IA sobrantes hasta 4** liberando sus planetas, migra
+claves antiguas (`factory`/`shipyard`/`defense_center` → `hangar`,
+`comm_center` → `lab`, `mining` → `metal_prod`, `weapons` → `military`,
+`explorador` → `sonda_espionaje`, `recolector` → `reciclador`), retira
+naves/defensas que ya no existen y elimina lunas huérfanas de planetas que ya
+no son del jugador.
 
 ## 5. Flujo de arranque
 
@@ -139,8 +144,8 @@ El archivo está dividido en bloques comentados:
 - **Utilidades**: `$`, `$$`, `fmt`, `fmtTime`, `escapeHtml`, generador
   determinista `mulberry32`.
 - **Constantes de datos**: `TEMP_TABLE`, `FIELD_RANGES`, `RESOURCES`,
-  `BUILDINGS` (15), `MOON_BUILDINGS` (6), `RESEARCH` (12), `SHIPS` (15),
-  `DEFENSES` (8), `AVATARS`, `AI_TYPES`.
+  `BUILDINGS` (18), `MOON_BUILDINGS` (3), `RESEARCH` (22), `SHIPS` (19),
+  `DEFENSES` (13), `AVATARS`, `AI_TYPES`.
 - **Universo e IA**: `generateUniverse()`, `createNewGameState()`,
   `buildAIPlayer()`, tick de IA y ataques enemigos.
 - **Economía**: energía, producción por nivel, costes, requisitos, colas de
@@ -202,7 +207,8 @@ en el repositorio) que recorre vistas y flujos principales.
 - **Autoguardado cada 30 s** sin detección de cambios (`dirty`/debounce).
 - **Simulador de batallas cancelado**: no se implementará; el motor
   `simulateCombat()` se mantiene porque lo usa el juego real.
-- **Piezas sin efecto completo** (edificios lunares avanzados, radar,
-  computación, guerras/pactos de alianza): ver [ROADMAP.md](ROADMAP.md).
+- **Piezas sin efecto completo** (Sensor Phalanx, Salto Cuántico, lanzamiento
+  de misiles interplanetarios, computación, guerras/pactos de alianza): ver
+  [ROADMAP.md](ROADMAP.md).
 - **Sin backend de base de datos**: el modo multijugador y las alertas en
   tiempo real reales están planificados para versiones futuras.

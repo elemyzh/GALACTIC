@@ -356,6 +356,10 @@ h1, h2, h3 { margin: 0 0 .4em; }
   border: 1px solid var(--g-line);
   flex-shrink: 0;
 }
+.card-icon .card-emoji { display: none; line-height: 1; }
+.card-icon:not(.has-img) .card-emoji { display: inline; }
+.card-icon.has-img { padding: 0; overflow: hidden; background: var(--g-inset); }
+.card-icon.has-img img { width: 100%; height: 100%; object-fit: cover; border-radius: 9px; display: block; }
 .card-title { flex: 1; min-width: 0; }
 .card-title h3 { font-size: 14px; margin: 0; color: var(--mk-fg); }
 .card-title small { color: var(--mk-muted); font-size: 11px; }
@@ -368,11 +372,13 @@ h1, h2, h3 { margin: 0 0 .4em; }
   font-size: 12px;
   white-space: nowrap;
 }
-.card-desc { font-size: 12px; color: var(--mk-muted); line-height: 1.4; }
+.card-desc { font-size: 11px; color: var(--mk-muted); line-height: 1.4; max-height: 78px; overflow-y: auto; background: var(--g-inset); padding: 6px 8px; border-radius: 8px; }
+.card-effect { font-size: 11px; color: var(--g-info); line-height: 1.35; }
+.card-rf { font-size: 11px; color: var(--mk-muted); line-height: 1.4; background: var(--g-inset); padding: 6px 8px; border-radius: 8px; }
 .card-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 12px; }
-.stat { background: var(--g-inset); padding: 6px 8px; border-radius: 8px; }
+.stat { background: var(--g-inset); padding: 6px 8px; border-radius: 8px; min-width: 0; }
 .stat span { display: block; color: var(--mk-muted); font-size: 10px; }
-.stat strong { color: var(--mk-fg); font-size: 13px; }
+.stat strong { color: var(--mk-fg); font-size: 12px; word-break: break-word; }
 .card-cost { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; }
 .cost-chip { background: var(--g-inset); padding: 4px 8px; border-radius: 8px; }
 .cost-chip.insufficient { color: var(--g-danger); border: 1px solid rgba(var(--mk-rgb-danger), .35); }
@@ -436,7 +442,7 @@ h1, h2, h3 { margin: 0 0 .4em; }
   font-weight: 700;
   text-align: center;
 }
-.quick-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.quick-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .qs-card { padding: 12px; text-align: center; }
 .qs-card span { display: block; font-size: 11px; color: var(--mk-muted); margin-bottom: 4px; }
 .qs-card strong { font-size: 16px; color: var(--mk-fg); }
@@ -602,7 +608,8 @@ h1, h2, h3 { margin: 0 0 .4em; }
   color: var(--mk-fg);
   user-select: none;
 }
-.fleet-ship-chip .fsc-icon { font-size: 18px; }
+.fleet-ship-chip .fsc-icon { font-size: 18px; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; }
+.fleet-ship-chip .fsc-icon img { width: 100%; height: 100%; object-fit: cover; border-radius: 6px; display: block; }
 .fleet-ship-chip .fsc-name { font-size: 10px; color: var(--mk-muted); text-align: center; line-height: 1.2; }
 .fleet-ship-chip .fsc-count { font-weight: 700; color: var(--mk-fg); font-size: 13px; }
 .fleet-ship-chip.selected { border-color: var(--g-accent); background: var(--g-soft-2); }

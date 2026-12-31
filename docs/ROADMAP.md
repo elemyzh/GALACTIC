@@ -12,7 +12,7 @@ están en **[IDEAS_FUTURAS.md](IDEAS_FUTURAS.md)**.
 |---|---|
 | Fase 1 — Núcleo (perfiles, recursos, energía, edificios, mapa, guardado) | ✅ Completa |
 | Fase 2 — Investigación, astillero, defensas, almacenes | ✅ Completa |
-| Fase 3 — Flotas, espionaje, alertas, 12 imperios IA | ✅ Completa |
+| Fase 3 — Flotas, espionaje, alertas, 4 imperios IA | ✅ Completa |
 | Fase 4 — Motor de combate y escombros | ✅ Motor completo · ⛔ Simulador cancelado · ⬜ Animación visual pendiente |
 | Fase 5 — Colonización, lunas, alianzas, comercio, clasificación | ✅ Completa (con piezas sin efecto, ver abajo) |
 | Fase 6 — Misiones, logros, eventos, tutorial | ⬜ Pendiente |
@@ -44,18 +44,17 @@ todavía.
       bonificaciones temporales de producción, anomalías espaciales.
 - [ ] **Tutorial interactivo** de primeros pasos (minas, energía,
       investigación, flotas, mapa galáctico).
-- [ ] **Imágenes realistas** para naves, minas, tecnologías y fábricas
-      (recursos locales, sin CDN; ver [IDEAS_FUTURAS.md](IDEAS_FUTURAS.md)).
-- [ ] **Fábrica de Robots planetaria**: reduce el tiempo de construcción de
-      minas, demás edificios y naves. La Fábrica de Robots lunar actual solo
-      afecta a la luna.
-- [ ] **Fábrica de Nanobots**: mejora avanzada que reduce el tiempo de
-      construcción de naves, minas y demás edificios; se activa con la
-      Fábrica de Robots a nivel alto (7–9) y Computación a nivel alto (6–7).
-      No afecta a la investigación: el Laboratorio ya reduce investigaciones
-      un 10 % aditivo por nivel.
-- [ ] **Nova** y **Supernova**: naves superiores de gran ataque; la Supernova
-      podrá destruir planetas (requiere diseñar todos los casos límite).
+- [x] **Imágenes locales de la wiki** para recursos, instalaciones,
+      investigaciones, naves, defensas y luna (con emoji de respaldo).
+- [x] **Fábrica de Robots planetaria** (−8 % de tiempo de construcción por nivel).
+- [x] **Fábrica de Nanobots** (−15 % de tiempo en estructuras, naves y defensas
+      por nivel; requiere Fábrica de Robots 10 y Computación 10).
+- [x] **Nova**, **Nodra**, **Fragata Grande**, **Reciclador Grande** y
+      **Recolector de Materia Oscura** integrados con la wiki.
+- [ ] **Supernova**: nave superior capaz de destruir planetas (requiere
+      diseñar todos los casos límite).
+- [ ] **Oficiales**: Comandante, Geólogo, Almirante, Ingeniero y Tecnócrata
+      (no incluidos en esta versión).
 
 ### Combate y equilibrio
 
@@ -71,20 +70,17 @@ todavía.
 
 ### Funciones construibles que aún no tienen efecto
 
-- [ ] **Edificios lunares** `lunar_shipyard`, `jump_gate` y `phalanx`: se
-      construyen y gastan recursos, pero aún no hacen nada. (Sí funcionan
-      `lunar_base`, `robot_factory`, `lunar_terraform` y el consumo de energía).
+- [ ] **Edificios lunares** `phalanx` y `jump_gate`: se construyen y gastan
+      recursos, pero aún no tienen efecto de escaneo/teletransporte. La Base
+      Lunar ya aporta +5 campos por nivel.
 - [ ] **Alianzas**: `wars` y `pacts` existen en los datos; faltan interfaz y
       efecto. Los rangos (Fundador, Líder, General, Oficial, Miembro) son
       nominales.
-- [ ] **Radar Interplanetario** (`radar`) y **Centro de Comunicaciones**
-      (`comm_center`): el radar no tiene vista ni efecto todavía.
-- [ ] **Investigación Computación** (`computer`): promete "+1 ranura de
-      flota/nv" pero no existe límite de ranuras de flota; por ahora solo es
-      requisito del Explorador.
-- [ ] **Satélite Solar**: figura en la lista de naves de diseño pero no está
-      implementado en `script.js` (hay 15 naves reales). Añadirlo o retirarlo
-      de la lista.
+- [ ] **Computación**: por ahora es requisito de naves/edificios avanzados; no
+      existe límite de ranuras de flota.
+- [ ] **Misiles interplanetarios**: se fabrican y almacenan en el silo, pero
+      todavía no se lanzan en ataques; los interceptores aún no derriban IPM.
+- [ ] **Oficiales de la wiki**: pendientes de diseño e interfaz.
 
 ### Deuda técnica y bugs conocidos
 
