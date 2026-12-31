@@ -108,7 +108,7 @@ const RESEARCH = {
   "matter": { key:"matter", wikiId:134, name:"Manipulación de la Materia", img:"assets/img/134.png", desc:"La materia oscura es un recurso demasiado caro, y aquel que lo posea en grandes cantidades será millonario. Pero su conservación necesita de tecnología de punta, con esta tecnología desarrollarás métodos de extracción de materia oscura en la luna y mejorarás los métodos ya existentes para su mantenimiento y almacenamiento.", icon:"🌑", maxLevel:5, baseCost:{"iron":100,"crystal":50000,"deuterium":40000}, growth:2, req:{"lab":13,"energy":9} },
   "semicrystal_prod": { key:"semicrystal_prod", wikiId:135, name:"Producción de Semi Cristales", img:"assets/img/135.png", desc:"Es dificil llegar cerca del núcleo del planeta y luego conservar el Norio recolectado hasta la superficie, el Norio se extrae desde las profundidades en estado líquido y cuando llega a la superficie se vuelve sólido. Gran parte de este se pierde en éste proceso, con el desarrollo de esta tecnología se evita en lo posible esas perdidas. Aumenta la producción de la mina de norio en 2%", icon:"⬢", maxLevel:255, baseCost:{"iron":1000,"crystal":850,"deuterium":610}, growth:2, req:{"lab":8,"energy":5} },
   "graviton": { key:"graviton", wikiId:199, name:"Tecnología de Gravitón", img:"assets/img/199.png", desc:"Un gravitón es una partícula elemental responsable de los efectos de la gravedad. Es su propia antipartícula, tiene masa cero y carece de carga, tambien posee un giro de 2. A traves del disparo de partículas concentradas de gravitón se genera un campo gravitacional artificial con suficiente potencia y poder de atracción para destruir no solo naves, sino lunas enteras.", icon:"🕳", maxLevel:255, baseCost:{"energy":300000}, growth:3, req:{"lab":12} },
-  "colonization": { key:"colonization", wikiId:null, name:"Colonización", icon:"🚀", desc:"Permite colonizar planetas deshabitados y aumenta el máximo de planetas en +1 por nivel.", baseCost:{"iron":4000,"crystal":8000,"deuterium":4000}, growth:2, req:{"lab":3,"impulse":1}, maxLevel:255 },
+  "colonization": { key:"colonization", wikiId:null, name:"Colonización", img:"assets/img/colonization.svg", icon:"🚀", desc:"Permite colonizar planetas deshabitados y aumenta el máximo de planetas en +1 por nivel.", baseCost:{"iron":4000,"crystal":8000,"deuterium":4000}, growth:2, req:{"lab":3,"impulse":1}, maxLevel:255 },
 };
 
 const SHIPS = {
@@ -166,6 +166,16 @@ function blankMoonBuildings(overrides = {}) {
   return Object.assign(o, overrides);
 }
 
+function getPlayerRace() {
+  const key = state && state.profile && state.profile.race;
+  return RACES[key] || RACES.terran;
+}
+function raceAvatarHtml(profile) {
+  const race = profile && RACES[profile.race];
+  if (race) return `<img class="race-avatar-img" src="${race.img}" alt="Raza ${race.name}" loading="lazy">`;
+  return escapeHtml((profile && profile.avatar) || '🚀');
+}
+
 function getMoonEconomy(moon, planet) {
   const planetEco = planet ? getPlanetEconomy(planet) : { energyProduced: 0 };
   const energyFromPlanet = Math.floor(planetEco.energyProduced * 0.5);
@@ -184,7 +194,26 @@ function getMoonEconomy(moon, planet) {
   };
 }
 
-const AVATARS = ['🚀','🛸','👨‍🚀','👩‍🚀','🤖','🦾','🐉','🦅','⚔','🛰','🌌','⭐'];
+const RACES = {
+  terran: {
+    key: 'terran', name: 'Terran', subtitle: 'Dominio humano', emoji: '🛡️',
+    img: 'assets/img/race_terran.svg', accent: '#4f9dff',
+    trait: '−10 % tiempo de construcción',
+    desc: 'Ingeniería robusta y logística implacable: reduce un 10 % el tiempo de construcción.'
+  },
+  protoss: {
+    key: 'protoss', name: 'Protoss', subtitle: 'Legado estelar', emoji: '🔷',
+    img: 'assets/img/race_protoss.svg', accent: '#f4c542',
+    trait: '+10 % producción de energía',
+    desc: 'Tecnología psiónica y energía cristalina: aumenta un 10 % la producción de energía.'
+  },
+  zerg: {
+    key: 'zerg', name: 'Zerg', subtitle: 'Enjambre voraz', emoji: '🧬',
+    img: 'assets/img/race_zerg.svg', accent: '#b25cff',
+    trait: '+10 % producción de recursos',
+    desc: 'Adaptación biológica y expansión rápida: aumenta un 10 % la producción de recursos.'
+  }
+};
 const ALLIANCE_RANKS = ['founder','leader','general','officer','member'];
 const ALLIANCE_RANK_NAMES = { founder:'Fundador', leader:'Líder', general:'General', officer:'Oficial', member:'Miembro' };
 
@@ -192,7 +221,7 @@ let state = null;
 let db = null;
 let ui = { currentView: 'overview', galaxySel: 1, systemSel: 1, selectedShips: {}, rankingTab: 'general', msgTab: 'inbox', activeMoonCoord: null };
 let tickTimer = null;
-let selectedAvatar = 0;
+let selectedRace = null;
 let alertsTickTimer = null;
 // Las lunas pendientes de nombrar se guardan en state.pendingMoons (persistente)
 
@@ -472,7 +501,11 @@ function createNewGameState(profile) {
 
   return {
     id: profile.id, createdAt: now(), lastSaved: now(),
-    profile: { ...profile },
+    profile: {
+      ...profile,
+      race: RACES[profile.race] ? profile.race : 'terran',
+      avatar: profile.avatar || (RACES[profile.race] || RACES.terran).emoji
+    },
     universe: universe.map(p => ({
       coord: p.coord, galaxy: p.galaxy, system: p.system, position: p.position,
       name: p.name, temp: p.temp, tempName: p.tempName, fieldsMax: p.fieldsMax,
@@ -547,7 +580,8 @@ function planetHangarCtx(planet) {
 function buildTimeForLevel(def, level, ctx = {}) {
   const lab = ctx.lab || 0, robot = ctx.robot || 0, nano = ctx.nano || 0;
   const div = (1 + lab * 0.05) * (1 + robot * 0.08 + nano * 0.15);
-  return Math.max(4000, Math.round((10 * Math.pow(1.45, level)) / div * 1000));
+  const raceMult = getPlayerRace().key === 'terran' ? 0.9 : 1;
+  return Math.max(4000, Math.round((10 * Math.pow(1.45, level)) / div * 1000 * raceMult));
 }
 function researchTimeForLevel(def, level, ctx = {}) {
   const lab = ctx.lab || 0, uni = ctx.university || 0;
@@ -557,12 +591,14 @@ function researchTimeForLevel(def, level, ctx = {}) {
 function shipTimeForLevel(def, ctx = {}) {
   const hangar = ctx.hangar || 0, robot = ctx.robot || 0, nano = ctx.nano || 0;
   const div = (1 + hangar * 0.10) * (1 + robot * 0.05 + nano * 0.15);
-  return Math.max(2000, Math.round((def.time * 1000) / div));
+  const raceMult = getPlayerRace().key === 'terran' ? 0.9 : 1;
+  return Math.max(2000, Math.round((def.time * 1000) / div * raceMult));
 }
 function defenseTimeForLevel(def, ctx = {}) {
   const hangar = ctx.hangar || 0, robot = ctx.robot || 0, nano = ctx.nano || 0;
   const div = (1 + hangar * 0.10) * (1 + robot * 0.05 + nano * 0.15);
-  return Math.max(1500, Math.round((def.time * 1000) / div));
+  const raceMult = getPlayerRace().key === 'terran' ? 0.9 : 1;
+  return Math.max(1500, Math.round((def.time * 1000) / div * raceMult));
 }
 function usedFields(planet) { let u = 0; for (const k in planet.buildings) u += planet.buildings[k] || 0; return u; }
 function totalFields(planet) { return planet.fieldsMax + (planet.buildings.terraform || 0) * ((BUILDINGS.terraform && BUILDINGS.terraform.fieldsPerLevel) || 7); }
@@ -613,6 +649,8 @@ function getPlanetEconomy(planet) {
     const def = BUILDINGS[k];
     if (def.energyUse) energyConsumed += (planet.buildings[k] || 0) * def.energyUse;
   }
+  const raceKey = getPlayerRace().key;
+  if (raceKey === 'protoss') energyProduced *= 1.1;
   let efficiency = 1;
   if (energyConsumed > 0 && energyConsumed > energyProduced) efficiency = energyProduced / energyConsumed;
   for (const key of RESOURCES) prod[key] *= efficiency;
@@ -620,6 +658,7 @@ function getPlanetEconomy(planet) {
   if (embassyLevel > 0) prod.deuterium += embassyLevel * 10000;
   const collectors = (planet.ships && planet.ships.recolector_mo) || 0;
   if (collectors > 0 && state && state.moons && state.moons[planet.coord]) matterProd = collectors * 5;
+  if (raceKey === 'zerg') for (const key of RESOURCES) prod[key] *= 1.1;
   return { prod, energyProduced, energyConsumed, efficiency, energyBalance: energyProduced - energyConsumed, deutUse, matterProd };
 }
 function applyProductionFor(planet, dt, eco) {
@@ -1699,7 +1738,7 @@ async function saveGame() {
   if (!state) return;
   state.lastSaved = now();
   const profile = {
-    id: state.id, name: state.profile.name, avatar: state.profile.avatar,
+    id: state.id, name: state.profile.name, avatar: state.profile.avatar, race: state.profile.race,
     lastPlayed: now(),
     summary: { coord: state.homeCoord, planetName: state.playerPlanets[state.homeCoord]?.name || '—' },
     game: state
@@ -1725,7 +1764,10 @@ function renderProfileList(profiles) {
     const item = document.createElement('button');
     item.className = 'profile-item';
     item.type = 'button';
-    item.innerHTML = `<div class="avatar">${p.avatar || '🚀'}</div><div class="pi-info"><strong>${escapeHtml(p.name)}</strong><small>${p.summary?.coord ? 'Planeta ' + p.summary.coord : 'Sin datos'}</small></div><span class="pi-del" data-del="${p.id}">✕</span>`;
+    const raceKey = RACES[p.race] ? p.race : 'terran';
+    const race = RACES[raceKey];
+    const meta = `${race.name} · ${p.summary?.coord ? 'Planeta ' + p.summary.coord : 'Sin datos'}`;
+    item.innerHTML = `<div class="avatar">${raceAvatarHtml({ race: raceKey })}</div><div class="pi-info"><strong>${escapeHtml(p.name)}</strong><small>${escapeHtml(meta)}</small></div><span class="pi-del" data-del="${p.id}">✕</span>`;
     item.addEventListener('click', e => { if (!e.target.dataset.del) loadGameFromProfile(p); });
     item.querySelector('[data-del]').addEventListener('click', async e => { e.stopPropagation(); await dbDeleteProfile(p.id); initBoot(); });
     list.appendChild(item);
@@ -1734,16 +1776,21 @@ function renderProfileList(profiles) {
 function showNewProfilePanel() {
   $('#profiles-panel').classList.add('hidden');
   $('#new-profile-panel').classList.remove('hidden');
-  selectedAvatar = 0; renderAvatarPicker();
+  selectedRace = null; renderRacePicker();
   $('#inp-name').value = ''; $('#inp-name').focus();
 }
-function renderAvatarPicker() {
-  const picker = $('#avatar-picker'); picker.innerHTML = '';
-  AVATARS.forEach((em, i) => {
+function renderRacePicker() {
+  const picker = $('#race-picker'); if (!picker) return;
+  picker.innerHTML = '';
+  Object.values(RACES).forEach(race => {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'avatar-opt' + (i === selectedAvatar ? ' selected' : '');
-    b.textContent = em;
-    b.addEventListener('click', () => { selectedAvatar = i; renderAvatarPicker(); });
+    b.type = 'button';
+    b.className = 'race-card' + (selectedRace === race.key ? ' selected' : '');
+    b.dataset.race = race.key;
+    b.style.setProperty('--race-accent', race.accent);
+    b.title = race.desc;
+    b.innerHTML = `<img src="${race.img}" alt="Raza ${race.name}" loading="lazy"><strong>${race.name}</strong><small>${race.subtitle}</small><span class="race-trait">${race.trait}</span>`;
+    b.addEventListener('click', () => { selectedRace = race.key; renderRacePicker(); });
     picker.appendChild(b);
   });
 }
@@ -1751,7 +1798,9 @@ async function createNewGame() {
   const name = $('#inp-name').value.trim();
   if (!name) { showToast('Introduce un nombre', 'error'); return; }
   if (name.length < 2) { showToast('Nombre demasiado corto', 'error'); return; }
-  const profile = { id: 'p_' + now() + '_' + Math.random().toString(36).slice(2, 7), name, avatar: AVATARS[selectedAvatar], createdAt: now(), lastPlayed: now() };
+  const race = RACES[selectedRace];
+  if (!race) { showToast('Elige una raza', 'error'); return; }
+  const profile = { id: 'p_' + now() + '_' + Math.random().toString(36).slice(2, 7), name, race: race.key, avatar: race.emoji, createdAt: now(), lastPlayed: now() };
   const game = createNewGameState(profile);
   state = game;
   await saveGame();
@@ -1760,6 +1809,9 @@ async function createNewGame() {
 
 function migrateGameIfNeeded() {
   if (!state) return;
+  if (!state.profile) state.profile = { name: 'Comandante', avatar: '🚀' };
+  if (!RACES[state.profile.race]) state.profile.race = 'terran';
+  if (!state.profile.avatar) state.profile.avatar = RACES[state.profile.race].emoji;
   if (!state.fleets) state.fleets = [];
   if (!state.reports) state.reports = [];
   if (!state.alerts) state.alerts = [];
@@ -1864,8 +1916,11 @@ function loadGameFromProfile(profile) {
 function enterGame() {
   if (window.MobilKit) MobilKit.showPage('#screen-game', { transition: 'slide' });
   const gameMain = $('#main'); if (gameMain) gameMain.scrollTop = 0;
-  $('#sb-avatar').textContent = state.profile.avatar || '🚀';
+  const playerRace = getPlayerRace();
+  $('#sb-avatar').innerHTML = raceAvatarHtml(state.profile);
   $('#sb-name').textContent = state.profile.name;
+  const roleEl = $('#sb-role');
+  if (roleEl) roleEl.textContent = `${playerRace.name} · ${playerRace.subtitle}`;
   const parts = state.homeCoord.split(':').map(Number);
   ui.galaxySel = parts[0]; ui.systemSel = parts[1];
   $('#sel-galaxy').value = String(ui.galaxySel);
@@ -2077,6 +2132,21 @@ function renderOverview() {
 function sign(n) { return (n >= 0 ? '+' : '') + Math.round(n * 100) + '%'; }
 
 function resIcon(k) { return (RES_META[k] && RES_META[k].icon) || '•'; }
+function shortDesc(text) {
+  const s = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!s) return '';
+  const sentence = s.match(/^(.{20,118}?[\.;:])(\s|$)/);
+  if (sentence) return sentence[1];
+  if (s.length <= 112) return s;
+  const cut = s.slice(0, 112);
+  const space = cut.lastIndexOf(' ');
+  return cut.slice(0, space > 60 ? space : 112).replace(/[,;:.\s]+$/, '') + '…';
+}
+function cardDescHtml(def) {
+  const full = (def && def.desc) || '';
+  if (!full) return '';
+  return `<div class="card-desc" title="${escapeHtml(full)}">${escapeHtml(shortDesc(full))}</div>`;
+}
 function defIconHtml(def) {
   if (!def) return '';
   const emoji = `<span class="card-emoji">${def.icon || '❔'}</span>`;
@@ -2127,7 +2197,7 @@ function renderResourceCards() {
       statsHtml = `<div class="card-stats"><div class="stat"><span>Producción/h</span><strong>${fmt(prod)}/h</strong></div><div class="stat"><span>Consumo energía</span><strong>${fmt(energy)}/h</strong></div></div>`;
     }
     const card = document.createElement('div'); card.className = 'card mk-card';
-    card.innerHTML = `<div class="card-head">${defIconHtml(def)}<div class="card-title"><h3>${def.name}</h3><small>Nivel actual</small></div><div class="card-level">Nv ${level}</div></div><div class="card-desc">${escapeHtml(def.desc || '')}</div>${statsHtml}<div class="card-cost"><small style="width:100%;color:var(--mk-muted)">Coste nivel ${level + 1}:</small>${costChipsHtml(planet, cost)}</div>${actionHtml}`;
+    card.innerHTML = `<div class="card-head">${defIconHtml(def)}<div class="card-title"><h3>${def.name}</h3><small>Nivel actual</small></div><div class="card-level">Nv ${level}</div></div>${cardDescHtml(def)}${statsHtml}<div class="card-cost"><small style="width:100%;color:var(--mk-muted)">Coste nivel ${level + 1}:</small>${costChipsHtml(planet, cost)}</div>${actionHtml}`;
     container.appendChild(card);
   });
   container.querySelectorAll('.btn-upgrade').forEach(btn => {
@@ -2189,7 +2259,7 @@ function renderFacilities() {
     }
     const effect = effectText[key] ? `<div class="card-effect">${effectText[key]}</div>` : '';
     const card = document.createElement('div'); card.className = 'card mk-card' + (rc.ok ? '' : ' card-locked');
-    card.innerHTML = `<div class="card-head">${defIconHtml(def)}<div class="card-title"><h3>${def.name}</h3><small>Nivel actual</small></div><div class="card-level">Nv ${level}</div></div><div class="card-desc">${escapeHtml(def.desc || '')}</div>${effect}${statsHtml}<div class="card-cost"><small style="width:100%;color:var(--mk-muted)">Coste nivel ${level + 1}:</small>${costChipsHtml(planet, cost)}</div>${actionHtml}`;
+    card.innerHTML = `<div class="card-head">${defIconHtml(def)}<div class="card-title"><h3>${def.name}</h3><small>Nivel actual</small></div><div class="card-level">Nv ${level}</div></div>${cardDescHtml(def)}${effect}${statsHtml}<div class="card-cost"><small style="width:100%;color:var(--mk-muted)">Coste nivel ${level + 1}:</small>${costChipsHtml(planet, cost)}</div>${actionHtml}`;
     container.appendChild(card);
   });
   container.querySelectorAll('.btn-upgrade-fac').forEach(btn => {
@@ -2204,7 +2274,7 @@ function renderResearch() {
   const planet = getCurrentPlanet(); if (!planet) return;
   const statusEl = $('#research-status'); statusEl.innerHTML = '';
   if (planet.researchQueue.length === 0) { statusEl.className = 'research-status empty'; statusEl.innerHTML = `<div class="rs-icon">🔬</div><div class="rs-info"><strong>Laboratorio inactivo</strong><small>Sin investigaciones en curso</small></div>`; }
-  else { const job = planet.researchQueue[0], def = RESEARCH[job.research]; statusEl.className = 'research-status'; statusEl.innerHTML = `<div class="rs-icon">${def.icon}</div><div class="rs-info"><strong>${def.name} → Nivel ${job.levelTo}</strong><small>${escapeHtml(def.desc || '')}</small><div class="progress-bar"><div style="width:${calcProgress(job)}%"></div></div></div><div class="rs-time">${fmtTime(job.finishAt - now())}</div>`; }
+  else { const job = planet.researchQueue[0], def = RESEARCH[job.research]; statusEl.className = 'research-status'; statusEl.innerHTML = `<div class="rs-icon">${def.icon}</div><div class="rs-info"><strong>${def.name} → Nivel ${job.levelTo}</strong><small>${escapeHtml(shortDesc(def.desc || ''))}</small><div class="progress-bar"><div style="width:${calcProgress(job)}%"></div></div></div><div class="rs-time">${fmtTime(job.finishAt - now())}</div>`; }
   const container = $('#research-cards'); container.innerHTML = '';
   Object.keys(RESEARCH).forEach(key => {
     const def = RESEARCH[key]; const level = planet.research[key] || 0;
@@ -2226,7 +2296,7 @@ function renderResearch() {
     }
     const maxLabel = def.maxLevel && def.maxLevel < 255 ? `<small>Nivel actual · máx ${def.maxLevel}</small>` : '<small>Nivel actual</small>';
     const card = document.createElement('div'); card.className = 'card mk-card' + (rc.ok ? '' : ' card-locked');
-    card.innerHTML = `<div class="card-head">${defIconHtml(def)}<div class="card-title"><h3>${def.name}</h3>${maxLabel}</div><div class="card-level">Nv ${level}</div></div><div class="card-desc">${escapeHtml(def.desc || '')}</div><div class="card-cost"><small style="width:100%;color:var(--mk-muted)">Coste nivel ${level + 1}:</small>${costChipsHtml(planet, cost)}</div>${actionHtml}`;
+    card.innerHTML = `<div class="card-head">${defIconHtml(def)}<div class="card-title"><h3>${def.name}</h3>${maxLabel}</div><div class="card-level">Nv ${level}</div></div>${cardDescHtml(def)}<div class="card-cost"><small style="width:100%;color:var(--mk-muted)">Coste nivel ${level + 1}:</small>${costChipsHtml(planet, cost)}</div>${actionHtml}`;
     container.appendChild(card);
   });
   container.querySelectorAll('.btn-research').forEach(btn => {
@@ -2255,7 +2325,7 @@ function renderShipyard() {
     else if (!rc.ok) actionHtml = `<div class="card-req">⚠ ${rc.msg}</div>`;
     else actionHtml = `<div class="qty-input"><button type="button" data-qty="1" data-target="${key}">1</button><button type="button" data-qty="5" data-target="${key}">5</button><button type="button" data-qty="10" data-target="${key}">10</button><input class="mk-input" type="number" min="1" value="1" inputmode="numeric" data-qty-input="${key}"></div><div class="card-action"><button type="button" class="mk-btn mk-btn-primary mk-btn-block btn-build-ship" data-ship="${key}" ${canAffordOne ? '' : 'disabled'}>${canAffordOne ? 'FABRICAR' : 'Recursos insuficientes'}</button></div>`;
     const card = document.createElement('div'); card.className = 'card mk-card' + (rc.ok ? '' : ' card-locked');
-    card.innerHTML = `<div class="card-head">${defIconHtml(def)}<div class="card-title"><h3>${def.name}</h3><small>${catNames[def.category] || def.category || ''}</small></div></div><div class="card-desc">${escapeHtml(def.desc || '')}</div>${stats}${rapidFireText(def)}<div class="card-cost">${costChipsHtml(planet, def.cost)}</div>${actionHtml}`;
+    card.innerHTML = `<div class="card-head">${defIconHtml(def)}<div class="card-title"><h3>${def.name}</h3><small>${catNames[def.category] || def.category || ''}</small></div></div>${cardDescHtml(def)}${stats}${rapidFireText(def)}<div class="card-cost">${costChipsHtml(planet, def.cost)}</div>${actionHtml}`;
     container.appendChild(card);
   });
   container.querySelectorAll('[data-qty]').forEach(btn => { btn.addEventListener('click', () => { const inp = container.querySelector(`[data-qty-input="${btn.dataset.target}"]`); if (inp) inp.value = btn.dataset.qty; }); });
@@ -2296,7 +2366,7 @@ function renderDefenses() {
     else if (siloFull) actionHtml = `<div class="card-req">⚠ ${def.missile && siloCap <= 0 ? 'Requiere Silo' : 'Silo lleno'}</div>`;
     else actionHtml = `<div class="qty-input"><button type="button" data-dqty="1" data-target="${key}">1</button><button type="button" data-dqty="5" data-target="${key}">5</button><button type="button" data-dqty="10" data-target="${key}">10</button><input class="mk-input" type="number" min="1" value="1" inputmode="numeric" data-dqty-input="${key}"></div><div class="card-action"><button type="button" class="mk-btn mk-btn-primary mk-btn-block btn-build-def" data-defense="${key}" ${canAffordOne ? '' : 'disabled'}>${canAffordOne ? 'CONSTRUIR' : 'Recursos insuficientes'}</button></div>`;
     const card = document.createElement('div'); card.className = 'card mk-card' + (rc.ok ? '' : ' card-locked');
-    card.innerHTML = `<div class="card-head">${defIconHtml(def)}<div class="card-title"><h3>${def.name}</h3><small>${def.missile ? 'Misil' : 'Defensa'}</small></div></div><div class="card-desc">${escapeHtml(def.desc || '')}</div>${stats}${rapidFireText(def)}${extraHtml}<div class="card-cost">${costChipsHtml(planet, def.cost)}</div>${actionHtml}`;
+    card.innerHTML = `<div class="card-head">${defIconHtml(def)}<div class="card-title"><h3>${def.name}</h3><small>${def.missile ? 'Misil' : 'Defensa'}</small></div></div>${cardDescHtml(def)}${stats}${rapidFireText(def)}${extraHtml}<div class="card-cost">${costChipsHtml(planet, def.cost)}</div>${actionHtml}`;
     container.appendChild(card);
   });
   container.querySelectorAll('[data-dqty]').forEach(btn => { btn.addEventListener('click', () => { const inp = container.querySelector(`[data-dqty-input="${btn.dataset.target}"]`); if (inp) inp.value = btn.dataset.dqty; }); });
@@ -2377,7 +2447,7 @@ function renderMoonView() {
     }
     const card = document.createElement('div');
     card.className = 'card mk-card' + (rc.ok ? '' : ' card-locked');
-    card.innerHTML = `<div class="card-head">${defIconHtml(def)}<div class="card-title"><h3>${def.name}</h3><small>Nivel actual · se paga desde el planeta base</small></div><div class="card-level">Nv ${level}</div></div><div class="card-desc">${escapeHtml(def.desc || '')}</div><div class="card-cost"><small style="width:100%;color:var(--mk-muted)">Coste nivel ${level + 1}:</small>${costChipsHtml(planet, cost)}</div>${actionHtml}`;
+    card.innerHTML = `<div class="card-head">${defIconHtml(def)}<div class="card-title"><h3>${def.name}</h3><small>Nivel actual · se paga desde el planeta base</small></div><div class="card-level">Nv ${level}</div></div>${cardDescHtml(def)}<div class="card-cost"><small style="width:100%;color:var(--mk-muted)">Coste nivel ${level + 1}:</small>${costChipsHtml(planet, cost)}</div>${actionHtml}`;
     cardsContainer.appendChild(card);
   });
   cardsContainer.querySelectorAll('.btn-moon-upgrade').forEach(btn => {
@@ -2393,7 +2463,7 @@ function renderMoonView() {
 function renderFleetView() {
   const planet = getCurrentPlanet(); if (!planet) return;
   ui.selectedShips = {};
-  renderFleetShips(); renderFleetForm(); renderFleetActive();
+  renderFleetShips(); renderFleetSelected(); renderFleetForm(); renderFleetActive();
 }
 function renderFleetShips() {
   const planet = getCurrentPlanet(); if (!planet) return;
@@ -2407,12 +2477,96 @@ function renderFleetShips() {
     const imgHtml = def.img ? `<img src="${def.img}" alt="" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'"><span class="fsc-emoji" style="display:none">${def.icon}</span>` : `<span class="fsc-emoji">${def.icon}</span>`;
     chip.innerHTML = `<span class="fsc-icon">${imgHtml}</span><span class="fsc-name">${def.name}</span><span class="fsc-count">${count}</span>`;
     if (count > 0) chip.addEventListener('click', () => {
-      if (ui.selectedShips[key]) { delete ui.selectedShips[key]; chip.classList.remove('selected'); }
-      else { ui.selectedShips[key] = count; chip.classList.add('selected'); }
-      updateFleetSummary();
+      if (ui.selectedShips[key]) delete ui.selectedShips[key];
+      else ui.selectedShips[key] = 1;
+      renderFleetSelected(); syncFleetChips(); updateFleetSummary();
     });
     container.appendChild(chip);
   });
+}
+function syncFleetChips() {
+  const planet = getCurrentPlanet(); if (!planet) return;
+  document.querySelectorAll('.fleet-ship-chip').forEach(chip => {
+    const key = chip.dataset.ship; if (!key) return;
+    const max = planet.ships[key] || 0;
+    const qty = ui.selectedShips[key] || 0;
+    chip.classList.toggle('selected', qty > 0);
+    const cnt = chip.querySelector('.fsc-count');
+    if (cnt) cnt.textContent = qty > 0 ? `${qty}/${max}` : String(max);
+  });
+}
+function renderFleetSelected() {
+  const container = $('#fleet-selected'); if (!container) return;
+  const planet = getCurrentPlanet(); if (!planet) return;
+  const keys = Object.keys(ui.selectedShips || {}).filter(k => (ui.selectedShips[k] || 0) > 0 && SHIPS[k] && (planet.ships[k] || 0) > 0);
+  if (!keys.length) { container.classList.add('hidden'); container.innerHTML = ''; return; }
+  container.classList.remove('hidden');
+  container.innerHTML = `<div class="fleet-sel-title">Cantidad a enviar</div>` + keys.map(key => {
+    const def = SHIPS[key];
+    const max = planet.ships[key] || 0;
+    const qty = Math.min(max, Math.max(1, ui.selectedShips[key] || 1));
+    const imgHtml = def.img ? `<img src="${def.img}" alt="" loading="lazy">` : `<span class="fsc-emoji">${def.icon || '🚀'}</span>`;
+    return `<div class="fleet-sel-row" data-ship="${key}">
+      <div class="fsr-info"><span class="fsr-icon">${imgHtml}</span><div class="fsr-text"><strong>${escapeHtml(def.name)}</strong><small class="fsr-count">${qty} / ${max}</small></div></div>
+      <div class="fsr-controls">
+        <button type="button" class="fsr-btn" data-ship-qty="minus" data-ship="${key}" aria-label="Quitar una">−</button>
+        <input class="mk-input fsr-input" type="number" inputmode="numeric" min="1" max="${max}" value="${qty}" data-ship-input="${key}" aria-label="Cantidad de ${escapeHtml(def.name)}">
+        <button type="button" class="fsr-btn" data-ship-qty="plus" data-ship="${key}" aria-label="Añadir una">+</button>
+        <button type="button" class="fsr-btn fsr-max" data-ship-qty="max" data-ship="${key}">MÁX</button>
+        <button type="button" class="fsr-btn fsr-remove" data-ship-qty="remove" data-ship="${key}" aria-label="Quitar ${escapeHtml(def.name)}">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+  container.onclick = (e) => {
+    const btn = e.target.closest('[data-ship-qty]'); if (!btn) return;
+    const key = btn.dataset.ship, action = btn.dataset.shipQty;
+    const planetNow = getCurrentPlanet(); if (!planetNow) return;
+    const max = planetNow.ships[key] || 0;
+    if (action === 'remove') { delete ui.selectedShips[key]; renderFleetSelected(); syncFleetChips(); updateFleetSummary(); return; }
+    if (max <= 0) { delete ui.selectedShips[key]; renderFleetSelected(); syncFleetChips(); updateFleetSummary(); return; }
+    let qty = ui.selectedShips[key] || 1;
+    if (action === 'minus') qty = Math.max(1, qty - 1);
+    else if (action === 'plus') qty = Math.min(max, qty + 1);
+    else if (action === 'max') qty = max;
+    ui.selectedShips[key] = Math.max(1, Math.min(max, qty));
+    const inp = container.querySelector(`[data-ship-input="${key}"]`);
+    if (inp) inp.value = ui.selectedShips[key];
+    const row = container.querySelector(`.fleet-sel-row[data-ship="${key}"]`);
+    const countEl = row ? row.querySelector('.fsr-count') : null;
+    if (countEl) countEl.textContent = `${ui.selectedShips[key]} / ${max}`;
+    syncFleetChips(); updateFleetSummary();
+  };
+  container.oninput = (e) => {
+    const inp = e.target.closest('[data-ship-input]'); if (!inp) return;
+    const key = inp.dataset.shipInput;
+    const planetNow = getCurrentPlanet(); if (!planetNow) return;
+    if (inp.value === '') return;
+    const max = planetNow.ships[key] || 0;
+    let val = parseInt(inp.value, 10);
+    if (!Number.isFinite(val)) return;
+    val = Math.max(1, Math.min(max, val));
+    ui.selectedShips[key] = val;
+    const row = container.querySelector(`.fleet-sel-row[data-ship="${key}"]`);
+    const countEl = row ? row.querySelector('.fsr-count') : null;
+    if (countEl) countEl.textContent = `${val} / ${max}`;
+    syncFleetChips(); updateFleetSummary();
+  };
+  container.onchange = (e) => {
+    const inp = e.target.closest('[data-ship-input]'); if (!inp) return;
+    const key = inp.dataset.shipInput;
+    const planetNow = getCurrentPlanet(); if (!planetNow) return;
+    const max = planetNow.ships[key] || 0;
+    let val = parseInt(inp.value, 10);
+    if (!Number.isFinite(val) || val < 1) val = 1;
+    val = Math.min(max, val);
+    if (max <= 0) { delete ui.selectedShips[key]; renderFleetSelected(); syncFleetChips(); updateFleetSummary(); return; }
+    ui.selectedShips[key] = val;
+    inp.value = val;
+    const row = container.querySelector(`.fleet-sel-row[data-ship="${key}"]`);
+    const countEl = row ? row.querySelector('.fsr-count') : null;
+    if (countEl) countEl.textContent = `${val} / ${max}`;
+    syncFleetChips(); updateFleetSummary();
+  };
 }
 
 function renderFleetForm() {

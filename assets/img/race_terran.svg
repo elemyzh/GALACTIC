@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Terran">
+  <defs>
+    <linearGradient id="tg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3b8cff"/>
+      <stop offset="1" stop-color="#0a2357"/>
+    </linearGradient>
+    <linearGradient id="tm" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eef4ff"/>
+      <stop offset="1" stop-color="#8fb0e8"/>
+    </linearGradient>
+  </defs>
+  <path d="M64 5 113 26v37c0 28-19 47-49 61C35 110 15 91 15 63V26z" fill="url(#tg)" stroke="#7fb2ff" stroke-width="3"/>
+  <path d="M64 20 99 35v27c0 21-13 36-35 47-22-11-35-26-35-47V35z" fill="#071a3c" opacity=".55" stroke="#bcd4ff" stroke-width="1.8"/>
+  <path d="M31 55h27l6-18 6 18h27L84 66l7 20-27-13-27 13 7-20z" fill="url(#tm)" stroke="#081f4a" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="64" cy="59" r="6.5" fill="#2f7df6" stroke="#eaf2ff" stroke-width="1.5"/>
+  <path d="M40 31 64 21l24 10" fill="none" stroke="#9cc0ff" stroke-width="2" opacity=".7"/>
+</svg>

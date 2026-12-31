@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Zerg">
+  <defs>
+    <linearGradient id="zg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c77dff"/>
+      <stop offset="1" stop-color="#3a1166"/>
+    </linearGradient>
+    <linearGradient id="zm" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff8ad4"/>
+      <stop offset="1" stop-color="#8d2fc9"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="53" fill="#120819" stroke="url(#zg)" stroke-width="4"/>
+  <path d="M64 13c-9 14-9 25 0 35 6 7 6 15 0 21-7 6-7 15 0 21 9 10 9 16 0 25" fill="none" stroke="url(#zg)" stroke-width="8" stroke-linecap="round"/>
+  <path d="M33 29c17 8 26 19 29 34M95 29c-17 8-26 19-29 34M27 92c15-6 26-15 30-28M101 92c-15-6-26-15-30-28M49 111c4-8 9-15 15-21M79 111c-4-8-9-15-15-21" fill="none" stroke="url(#zm)" stroke-width="5" stroke-linecap="round"/>
+  <path d="M49 46c8-5 22-5 30 0-3 8-10 12-15 12s-12-4-15-12z" fill="#2a0f3d" stroke="url(#zm)" stroke-width="2.5"/>
+  <circle cx="64" cy="64" r="7" fill="#ff8ad4"/>
+  <circle cx="56" cy="50" r="2.5" fill="#ffd6f2"/>
+  <circle cx="72" cy="50" r="2.5" fill="#ffd6f2"/>
+</svg>

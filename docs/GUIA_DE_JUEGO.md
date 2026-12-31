@@ -18,9 +18,10 @@ aliarte con otros imperios y dominar la clasificación galáctica.
 
 ## 2. Primeros pasos
 
-1. **Crea tu perfil**: elige un nombre de comandante y un avatar. La partida se
-   guarda automáticamente en el navegador (IndexedDB con respaldo en
-   `localStorage`).
+1. **Crea tu perfil**: elige un nombre de comandante y una de las tres razas
+   (**Terran**: −10 % tiempo de construcción; **Protoss**: +10 % producción de
+   energía; **Zerg**: +10 % producción de recursos). La partida se guarda
+   automáticamente en el navegador (IndexedDB con respaldo en `localStorage`).
 2. **Mira tu planeta**: en *Visión general* verás temperatura, campos libres,
    producción, materia oscura y el balance de energía.
 3. **Construye minas y energía**: empieza por la **Mina de Niobio**, la **Mina
