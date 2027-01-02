@@ -22,12 +22,12 @@ Requisitos vigentes:
 
 ## 2. En qué punto vamos
 
-- **Último commit publicado:** `46177f9` (*Mejora interfaz: razas, tarjetas
-  compactas, iconos y selección de naves por cantidad*), sincronizado con
+- **Último commit publicado de juego:** `d4ee913` (*Ajustes estilo xnova:
+  reportes, alertas, satélites y escombros en galaxia*), sincronizado con
   `origin/main` (`https://github.com/elemyzh/GALACTIC.git`).
-- **Cambios locales sin commit:** los 4 ajustes xnova están implementados y
-  probados, pendientes de que el usuario los pruebe en el navegador y pida
-  commit/push.
+- **Documentación:** los 4 ajustes xnova están documentados en
+  `docs/GUIA_DE_JUEGO.md`, `docs/ARQUITECTURA.md`, `README.md`,
+  `presentacion/index.html` y esta hoja de traspaso.
 - **Pruebas:** `node --check js/script.js` y el harness
   `/data/data/com.termux/files/usr/tmp/opencode/test_harness.js` pasan todas
   (incluidas las nuevas pruebas de reportes, alertas, satélites y escombros).
@@ -35,8 +35,8 @@ Requisitos vigentes:
   (21 wiki + `colonization`), 19 naves, 13 defensas/misiles, 3 razas jugables
   (Terran, Protoss, Zerg), 74 imágenes PNG de la wiki + SVG propios de razas y
   colonización.
-- **Pendiente inmediato:** validación visual/funcional del usuario y, si confirma,
-  commit + push de los cambios actuales.
+- **Pendiente inmediato:** validación visual/funcional del usuario en navegador
+  y, si reporta algún ajuste, corregirlo y volver a publicar.
 
 ## 3. Archivos que usa
 
@@ -82,7 +82,7 @@ Requisitos vigentes:
 - Tarjetas compactas a 2 líneas, iconos 46×46 px, sidebar con iconos SVG y
   selector de cantidad de naves en Flota (`ui.selectedShips`).
 
-### Cambios locales pendientes de commit (4 ajustes xnova)
+### Ajustes xnova publicados en `d4ee913`
 - **Reportes:** `handleSpyMission`, `handleAttackMission` y
   `resolveEnemyFleetArrival` guardan `from`, `to`, `enemyName` y coordenadas
   de atacante/defensor; `renderReportsTab` muestra enemigo, coordenadas de
@@ -107,8 +107,9 @@ Requisitos vigentes:
   abierta.
 - **Estilos:** `.orbit-row`, `.orb-debris`, `.debris-info` y variante
   `.alert-red.alert-spy`.
-- **Documentación:** `docs/GUIA_DE_JUEGO.md` actualizado con reportes, alertas,
-  satélites y escombros en galaxia.
+- **Documentación:** `docs/GUIA_DE_JUEGO.md`, `docs/ARQUITECTURA.md`, `README.md`
+  y `presentacion/index.html` actualizados con reportes, alertas, satélites y
+  escombros en galaxia.
 - **Pruebas:** harness ampliado con 4 grupos de aserciones para los ajustes.
 
 ## 5. Qué falló
@@ -118,18 +119,18 @@ Requisitos vigentes:
 - Durante el desarrollo se detectó que el tick en vivo no aplicaba
   `deutUse`/`matterProd` (solo la producción offline lo hacía); se corrigió
   haciendo que `tick()` use `applyProductionFor`.
+- El primer `git push` de `d4ee913` falló por un DNS temporal
+  (`Could not resolve host: github.com`); el reintento inmediato funcionó.
 - No se ha probado aún en navegador real por el asistente; la validación visual
   y de interacción móvil queda en manos del usuario.
-- No se ha hecho commit ni push de los cambios locales.
 
 ## 6. Qué sigue
 
 1. Esperar la prueba del usuario en el navegador (especialmente el modal de
    escombros, la barra de alertas y las tarjetas de satélites en móvil).
 2. Corregir cualquier detalle visual o de balance que reporte el usuario.
-3. Si el usuario confirma, hacer `git add` de los archivos modificados
-   (`js/script.js`, `index.html`, `css/style.css`, `docs/GUIA_DE_JUEGO.md`,
-   `docs/TRASPASO.md`), commit descriptivo y `git push origin main`.
+3. Mantener la documentación y la página de presentación al día con cada
+   cambio y publicar los commits en `origin/main`.
 4. Futuras mejoras opcionales ya contempladas en `docs/ROADMAP.md`:
    notificaciones push/tiempo real, multijugador, más equilibrio de IA, etc.
    Mantener siempre offline, sin oficiales y con `AI_COUNT = 4`.

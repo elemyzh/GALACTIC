@@ -35,6 +35,10 @@ domina la clasificación de las **3 galaxias (270 planetas)**.
   las fichas (con emoji de respaldo).
 - **Recursos ampliados**: niobio, germanio, deuterio, norio, materia oscura y
   energía, con plantas de energía, silos de misiles y fuego rápido en combate.
+- **Ajustes estilo xnova**: reportes con enemigo y coordenadas de origen,
+  alertas con tipo (ataque/espionaje) y número de naves, satélites solares que
+  aportan energía y consumen deuterio, y escombros visibles en la galaxia con
+  envío automático de recicladores (o todos los disponibles si no alcanzan).
 - **Guardado automático** en IndexedDB con respaldo en `localStorage`, más
   exportación e importación de la partida en JSON.
 - **Interfaz táctil** con panel lateral, diálogos, avisos toast, iconos SVG y
@@ -122,6 +126,7 @@ docs/
   ARQUITECTURA.md          Documentación técnica
   ROADMAP.md               Futuras versiones y tareas pendientes
   IDEAS_FUTURAS.md         Ideas de contenido: imágenes, fábricas, Nova/Supernova
+  TRASPASO.md              Hoja de traspaso del estado del proyecto
   assets/banner.svg        Banner del proyecto
 presentacion/
   index.html               Página de presentación (MobilKit)
@@ -138,6 +143,8 @@ presentacion/
   versiones (multijugador, alertas en tiempo real, base de datos...).
 - [Ideas futuras](docs/IDEAS_FUTURAS.md): referencia de imágenes, fábricas y
   Nova/Supernova; pendientes oficiales y Supernova.
+- [Hoja de traspaso](docs/TRASPASO.md): meta, estado actual, archivos, cambios,
+  incidencias y siguientes pasos del proyecto.
 - [Contribuir](CONTRIBUTING.md): cómo reportar bugs, proponer ideas y enviar
   pull requests.
 

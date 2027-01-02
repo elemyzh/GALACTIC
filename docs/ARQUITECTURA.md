@@ -29,6 +29,7 @@ docs/
   GUIA_DE_JUEGO.md         Manual de juego
   ARQUITECTURA.md          Este documento
   ROADMAP.md               Futuras versiones y tareas pendientes
+  TRASPASO.md              Hoja de traspaso del estado del proyecto
   assets/banner.svg        Banner para README y presentación
 presentacion/
   index.html               Página de presentación (MobilKit)
@@ -58,8 +59,8 @@ Uso concreto en el juego:
   muestran/ocultan con la clase `.active` mediante `switchView(view)`.
 - **Panel lateral**: `<aside id="sidebar" class="mk-panel">`; se abre con el
   atributo `data-mk-panel="#sidebar"` y se cierra con `MobilKit.closePanel()`.
-- **Diálogos**: `#planet-modal`, `#compose-modal`, `#view-msg-modal` y
-  `#moon-name-modal` son `.mk-dialog`; se abren/cierran con
+- **Diálogos**: `#planet-modal`, `#compose-modal`, `#view-msg-modal`,
+  `#moon-name-modal` y `#debris-modal` son `.mk-dialog`; se abren/cierran con
   `MobilKit.openDialog()` / `MobilKit.closeDialog()`.
 - **Toasts**: `showToast(msg, tipo)` delega en `MobilKit.toast()` con los tipos
   `info`, `success` y `danger`.
@@ -91,8 +92,10 @@ La partida completa vive en el objeto global `state` (declarado en
   seleccionado y planetas del jugador (clave: coordenada `G:S:P`).
 - `universe`: los 270 planetas generados de forma determinista.
 - `aiPlayers`: 4 imperios IA con tipo, economía, flota y agresividad.
-- `fleets`, `debris`, `reports`, `alerts`, `messages`, `alliance`,
-  `market`, `moons`, `pendingMoons`.
+- `fleets`, `debris` (escombros por coordenada `{ iron, crystal }`),
+  `reports` (batalla/espionaje con enemigo y origen), `alerts` (tipo de
+  misión, naves y llegada), `messages`, `alliance`, `market`, `moons`,
+  `pendingMoons`.
 - `protectionUntil`: protección inicial tras crear la partida.
 
 ### Guardado
@@ -162,9 +165,37 @@ El archivo está dividido en bloques comentados:
   `renderFleetView`, `renderGalaxyView`, `renderMoonView`,
   `renderAllianceView`, `renderMarketView`, `renderRankingView`,
   `renderMessagesView`, `renderAlertsBar`, `updateTopbar`, `showToast`.
+- **Escombros y reciclaje**: `debrisAt`, `findRecyclerOrigin`,
+  `planDebrisRecyclers`, `openDebrisModal`, `sendRecyclersToPendingDebris`.
 - **Persistencia**: `openDB`, `dbSaveProfile`, `dbGetLocalProfiles`,
   `saveGame`, `exportGame`, `importGame`.
 - **Arranque**: `initUIEvents()`, `initBoot()`, `enterGame()`.
+
+### Ajustes estilo xnova (commit `d4ee913`)
+
+- **Reportes**: `handleAttackMission`, `handleSpyMission` y
+  `resolveEnemyFleetArrival` guardan `from`, `to`, `enemyName`,
+  `enemyCoord` y coordenadas de atacante/defensor. `renderReportsTab` muestra
+  el enemigo, las coordenadas de origen y las coordenadas del combate/destino.
+- **Alertas**: `addAlertForEnemyFleet` guarda `mission` (`attack` o `spy`),
+  `alertType`, `ships` y `shipsCount`. `renderAlertsBar` muestra el tipo, el
+  enemigo, la ruta y el número de naves; las alertas de espionaje usan la
+  variante visual `.alert-spy`. `aiAttemptSpy()` crea misiones de espionaje IA
+  y `resolveEnemyFleetArrival()` las resuelve sin combate.
+- **Satélites solares**: constantes `SATELLITE_BASE_ENERGY = 40` y
+  `SATELLITE_FUEL_PER_UNIT = 1`. Cada satélite aporta
+  `40 × (1 + bonificación solar de temperatura)` de energía/h y consume
+  `1 deuterio/h` (`deutUse`). `getPlanetEconomy()` devuelve `satelliteEnergy` y
+  `satelliteFuel`; el `tick()` usa `applyProductionFor()` para descontar
+  combustible y producir materia oscura en vivo; la topbar muestra la tasa
+  neta de deuterio y la visión general/astillero detallan satélites y consumo.
+- **Escombros en galaxia**: `renderGalaxyView()` agrupa cada planeta en
+  `.orbit-row` y añade el botón `.orb-debris` (♻ + total) si `debrisAt(coord)`
+  tiene recursos. Al pulsarlo, `openDebrisModal()` muestra el detalle y
+  `planDebrisRecyclers()` calcula los recicladores necesarios (pequeños primero
+  y grandes para el resto); si no alcanzan, envía todos los disponibles.
+  `sendRecyclersToPendingDebris()` lanza la misión `recycle`. El diálogo vive
+  en `#debris-modal` y `processFleets()` refresca la galaxia si está abierta.
 
 ### Convenciones DOM
 
@@ -194,7 +225,10 @@ Prueba manual en navegador (idealmente móvil y escritorio):
 5. Probar exportar/importar y salir al inicio.
 
 Durante el desarrollo se usó además un arnés headless con jsdom (no incluido
-en el repositorio) que recorre vistas y flujos principales.
+en el repositorio) que recorre vistas y flujos principales. En Termux se puede
+ejecutar el arnés local `test_harness.js` (fuera del repositorio) con pruebas
+de humo de economía, colas, naves, defensas, lunas, combate, razas, reportes,
+alertas, satélites y escombros.
 
 ## 8. Limitaciones conocidas de la arquitectura actual
 

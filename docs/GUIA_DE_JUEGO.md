@@ -166,7 +166,7 @@ Energía, ×2.2 en la Universidad, etc.).
 | Colonizadores | Especial | Colonizan planetas vacíos |
 | Recicladores | Especial | Recogen escombros de combate |
 | Recicladores Grandes | Especial | Recicladores de gran capacidad |
-| Satélites Solares | Especial | Aportan energía por unidad según la temperatura y consumen deuterio |
+| Satélites Solares | Especial | Aportan 40 energía/h por unidad ajustada por temperatura y consumen 1 deuterio/h cada uno |
 | Recolectores de Materia Oscura | Especial | Producen materia oscura si el planeta tiene luna |
 | Fragatas Grandes | Transporte | Gran transporte de alto nivel |
 
