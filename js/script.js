@@ -43,6 +43,8 @@ function escapeHtml(s) {
 
 const GALAXIES = 3, SYSTEMS = 10, POSITIONS = 9;
 const AI_COUNT = 4;
+const SATELLITE_BASE_ENERGY = 40;
+const SATELLITE_FUEL_PER_UNIT = 1;
 
 const TEMP_TABLE = {
   1: { name: 'Extremadamente caliente', solarBonus: 0.35, deutBonus: -0.25, color: '#ff6a3d' },
@@ -219,7 +221,7 @@ const ALLIANCE_RANK_NAMES = { founder:'Fundador', leader:'Líder', general:'Gene
 
 let state = null;
 let db = null;
-let ui = { currentView: 'overview', galaxySel: 1, systemSel: 1, selectedShips: {}, rankingTab: 'general', msgTab: 'inbox', activeMoonCoord: null };
+let ui = { currentView: 'overview', galaxySel: 1, systemSel: 1, selectedShips: {}, rankingTab: 'general', msgTab: 'inbox', activeMoonCoord: null, pendingDebrisCoord: null };
 let tickTimer = null;
 let selectedRace = null;
 let alertsTickTimer = null;
@@ -544,7 +546,7 @@ function getResearch(planet, key) { return planet.research[key] || 0; }
 function satelliteEnergyForPlanet(planet) {
   const t = TEMP_TABLE[planet.temp];
   const bonus = t ? t.solarBonus : 0;
-  return Math.max(1, Math.round(20 * (1 + bonus)));
+  return Math.max(1, Math.round(SATELLITE_BASE_ENERGY * (1 + bonus)));
 }
 function productionForLevel(def, level, tempBonus, miningTech = 0, energyTech = 0) {
   if (level <= 0) return 0;
@@ -644,7 +646,13 @@ function getPlanetEconomy(planet) {
     deutUse += (epDef.deutUse || 0) * epLevel;
   }
   const sats = (planet.ships && planet.ships.satelite_solar) || 0;
-  if (sats > 0) energyProduced += sats * satelliteEnergyForPlanet(planet);
+  let satelliteEnergy = 0, satelliteFuel = 0;
+  if (sats > 0) {
+    satelliteEnergy = sats * satelliteEnergyForPlanet(planet);
+    satelliteFuel = sats * SATELLITE_FUEL_PER_UNIT;
+    energyProduced += satelliteEnergy;
+    deutUse += satelliteFuel;
+  }
   for (const k in BUILDINGS) {
     const def = BUILDINGS[k];
     if (def.energyUse) energyConsumed += (planet.buildings[k] || 0) * def.energyUse;
@@ -659,7 +667,7 @@ function getPlanetEconomy(planet) {
   const collectors = (planet.ships && planet.ships.recolector_mo) || 0;
   if (collectors > 0 && state && state.moons && state.moons[planet.coord]) matterProd = collectors * 5;
   if (raceKey === 'zerg') for (const key of RESOURCES) prod[key] *= 1.1;
-  return { prod, energyProduced, energyConsumed, efficiency, energyBalance: energyProduced - energyConsumed, deutUse, matterProd };
+  return { prod, energyProduced, energyConsumed, efficiency, energyBalance: energyProduced - energyConsumed, deutUse, matterProd, satelliteEnergy, satelliteFuel };
 }
 function applyProductionFor(planet, dt, eco) {
   if (dt <= 0) return;
@@ -1139,7 +1147,7 @@ function handleSpyMission(fleet, targetPlanet, homePlanet) {
       }
     }
   }
-  state.reports.unshift({ id: 'rep_' + now() + '_' + Math.random().toString(36).slice(2,6), type:'spy', time: now(), title: detected ? '🕵 Espionaje detectado' : '🕵 Informe de espionaje', fleetId: fleet.id, intel });
+  state.reports.unshift({ id: 'rep_' + now() + '_' + Math.random().toString(36).slice(2,6), type:'spy', time: now(), title: detected ? '🕵 Espionaje detectado' : '🕵 Informe de espionaje', fleetId: fleet.id, from: fleet.from, to: targetPlanet.coord, enemyName: targetPlanet.ownerName || 'Vacío', intel });
   if (state.reports.length > 50) state.reports.length = 50;
   addSystemMessage(`🕵 Espionaje a ${targetPlanet.coord} completado${detected ? ' (detectado)' : ''}`, 'espionaje');
   scheduleReturn(fleet, homePlanet, fleet.ships, {});
@@ -1209,9 +1217,10 @@ function handleAttackMission(fleet, targetPlanet) {
     id: 'rep_' + now() + '_' + Math.random().toString(36).slice(2,6),
     type:'battle', time: now(),
     title: result.winner === 'attacker' ? '⚔ Victoria en ' + targetPlanet.coord : result.winner === 'draw' ? '⚖ Combate sin vencedor en ' + targetPlanet.coord : '💀 Derrota en ' + targetPlanet.coord,
-    winner: result.winner, coord: targetPlanet.coord,
-    attacker: { initial: fleet.ships, survivors: attackerSurv, ownerName: state.profile.name },
-    defender: { initial: defenderShips, survivors: defenderSurv, ownerName: targetPlanet.ownerName || 'IA' },
+    winner: result.winner, coord: targetPlanet.coord, from: fleet.from, to: targetPlanet.coord,
+    enemyName: targetPlanet.ownerName || 'IA', enemyCoord: targetPlanet.coord,
+    attacker: { initial: fleet.ships, survivors: attackerSurv, ownerName: state.profile.name, coord: fleet.from },
+    defender: { initial: defenderShips, survivors: defenderSurv, ownerName: targetPlanet.ownerName || 'IA', coord: targetPlanet.coord },
     defenderDefenses: { initial: defenderDefenses, survivors: result.defenderDefensesSurvivors || {} },
     loot, debris, rounds: result.rounds,
     moonFormed: moonFormed
@@ -1503,6 +1512,7 @@ function aiTryColonize(ai) {
 }
 function aiTakeAction(ai) {
   ai.fleet = ai.fleet || {}; ai.defenses = ai.defenses || {};
+  if (Math.random() < 0.03) aiAttemptSpy(ai);
   if (ai.type === 'military' || ai.type === 'aggressive') {
     const maxBuild = Math.min(5, Math.floor(Math.min((ai.economy.iron || 0) / 3000, (ai.economy.crystal || 0) / 1000)));
     if (maxBuild > 0) {
@@ -1548,6 +1558,26 @@ function aiAttemptAttack(ai) {
   state.fleets.push(enemyFleet);
   addAlertForEnemyFleet(enemyFleet);
   addSystemMessage(`⚠ Flota enemiga detectada: ${ai.name} → ${targetCoord}`, 'combate');
+}
+function aiAttemptSpy(ai) {
+  if (isProtected()) return;
+  if ((state.fleets || []).filter(f => f.isEnemy && !f.resolved).length >= 3) return;
+  const owned = Object.keys(state.playerPlanets || {});
+  if (!owned.length) return;
+  const targetCoord = pick(owned);
+  const spyCount = rand(1, 3);
+  const travelMs = rand(30000, 90000);
+  const enemyFleet = {
+    id: 'enemy_' + now() + '_' + Math.random().toString(36).slice(2,6),
+    from: ai.homeCoord, to: targetCoord, mission: 'spy',
+    ships: { sonda_espionaje: spyCount }, cargo: {},
+    startAt: now(), arriveAt: now() + travelMs,
+    returning: false, resolved: false,
+    ownerId: ai.id, ownerName: ai.name, isEnemy: true
+  };
+  state.fleets.push(enemyFleet);
+  addAlertForEnemyFleet(enemyFleet);
+  addSystemMessage(`🕵 Espionaje enemigo detectado: ${ai.name} → ${targetCoord} (${spyCount} sondas)`, 'espionaje');
 }
 
 function createAlliance(name, tag, emblem) {
@@ -2056,10 +2086,14 @@ function updateTopbar() {
   for (const k of RESOURCES) {
     const cap = storageCapacity(planet, k);
     const cur = planet.resources[k] || 0;
+    const netRate = k === 'deuterium' ? (eco.prod[k] - (eco.deutUse || 0)) : eco.prod[k];
     $('#r-' + k).textContent = fmt(cur);
-    $('#rr-' + k).textContent = '+' + fmt(eco.prod[k]) + '/h';
+    $('#rr-' + k).textContent = (netRate >= 0 ? '+' : '') + fmt(netRate) + '/h';
     const item = document.querySelector(`.res-item[data-res="${k}"]`);
-    if (item) item.classList.toggle('full', cur >= cap * 0.95);
+    if (item) {
+      item.classList.toggle('full', cur >= cap * 0.95);
+      if (k === 'deuterium') item.classList.toggle('deficit', netRate < 0);
+    }
   }
   $('#r-energy').textContent = fmt(eco.energyBalance);
   $('#rr-energy').textContent = fmt(eco.energyProduced) + '/' + fmt(eco.energyConsumed);
@@ -2089,6 +2123,8 @@ function renderOverview() {
   $('#ov-energy-cons').textContent = fmt(eco.energyConsumed);
   $('#ov-energy-bal').textContent = (eco.energyBalance >= 0 ? '+' : '') + fmt(eco.energyBalance);
   $('#ov-energy-eff').textContent = Math.round(eco.efficiency * 100) + '%';
+  const satsEl = $('#ov-energy-sats'); if (satsEl) satsEl.textContent = fmt(eco.satelliteEnergy || 0) + '/h';
+  const fuelEl = $('#ov-energy-fuel'); if (fuelEl) fuelEl.textContent = fmt(eco.deutUse || 0) + '/h ⚗';
   $('#ov-energy-warn').classList.toggle('hidden', eco.energyBalance >= 0);
   const totalProd = eco.prod.iron + eco.prod.crystal + eco.prod.deuterium + eco.prod.norio;
   $('#ov-prod-total').textContent = fmt(totalProd) + '/h';
@@ -2320,12 +2356,19 @@ function renderShipyard() {
     const canAffordOne = canAfford(planet, def.cost);
     const queued = planet.shipQueue.find(q => q.ship === key);
     const stats = `<div class="card-stats"><div class="stat"><span>Ataque</span><strong>${fmt(def.attack)}</strong></div><div class="stat"><span>Escudo</span><strong>${fmt(def.shield)}</strong></div><div class="stat"><span>Blindaje</span><strong>${fmt(def.armor)}</strong></div><div class="stat"><span>Velocidad</span><strong>${fmt(def.speed)}</strong></div><div class="stat"><span>Carga</span><strong>${fmt(def.cargo)}</strong></div><div class="stat"><span>Consumo</span><strong>${fmt(def.fuel)}</strong></div><div class="stat"><span>Motor</span><strong>${escapeHtml(def.motorText || '—')}</strong></div><div class="stat"><span>En propiedad</span><strong>${owned}</strong></div></div>`;
+    let extraHtml = '';
+    if (key === 'satelite_solar') {
+      const perSatEnergy = satelliteEnergyForPlanet(planet);
+      const totalEnergy = owned * perSatEnergy;
+      const totalFuel = owned * SATELLITE_FUEL_PER_UNIT;
+      extraHtml = `<div class="card-effect">⚡ +${fmt(perSatEnergy)} energía/h por unidad · ⚗ Consume ${fmt(SATELLITE_FUEL_PER_UNIT)} deuterio/h por unidad${owned > 0 ? ` · En propiedad: +${fmt(totalEnergy)} energía/h y −${fmt(totalFuel)} deuterio/h` : ''}</div>`;
+    }
     let actionHtml;
     if (queued) actionHtml = `<div class="card-progress">Fabricando ${queued.qty} · ${fmtTime(queued.finishAt - now())}</div><div class="progress-bar"><div style="width:${calcProgress(queued)}%"></div></div>`;
     else if (!rc.ok) actionHtml = `<div class="card-req">⚠ ${rc.msg}</div>`;
     else actionHtml = `<div class="qty-input"><button type="button" data-qty="1" data-target="${key}">1</button><button type="button" data-qty="5" data-target="${key}">5</button><button type="button" data-qty="10" data-target="${key}">10</button><input class="mk-input" type="number" min="1" value="1" inputmode="numeric" data-qty-input="${key}"></div><div class="card-action"><button type="button" class="mk-btn mk-btn-primary mk-btn-block btn-build-ship" data-ship="${key}" ${canAffordOne ? '' : 'disabled'}>${canAffordOne ? 'FABRICAR' : 'Recursos insuficientes'}</button></div>`;
     const card = document.createElement('div'); card.className = 'card mk-card' + (rc.ok ? '' : ' card-locked');
-    card.innerHTML = `<div class="card-head">${defIconHtml(def)}<div class="card-title"><h3>${def.name}</h3><small>${catNames[def.category] || def.category || ''}</small></div></div>${cardDescHtml(def)}${stats}${rapidFireText(def)}<div class="card-cost">${costChipsHtml(planet, def.cost)}</div>${actionHtml}`;
+    card.innerHTML = `<div class="card-head">${defIconHtml(def)}<div class="card-title"><h3>${def.name}</h3><small>${catNames[def.category] || def.category || ''}</small></div></div>${cardDescHtml(def)}${stats}${extraHtml}${rapidFireText(def)}<div class="card-cost">${costChipsHtml(planet, def.cost)}</div>${actionHtml}`;
     container.appendChild(card);
   });
   container.querySelectorAll('[data-qty]').forEach(btn => { btn.addEventListener('click', () => { const inp = container.querySelector(`[data-qty-input="${btn.dataset.target}"]`); if (inp) inp.value = btn.dataset.qty; }); });
@@ -2685,6 +2728,82 @@ function fillSystemSelect() {
   for (let i = 1; i <= SYSTEMS; i++) { const opt = document.createElement('option'); opt.value = i; opt.textContent = 'Sistema ' + i; sel.appendChild(opt); }
   sel.value = String(ui.systemSel);
 }
+function debrisAt(coord) {
+  const d = state && state.debris && state.debris[coord];
+  if (!d) return null;
+  const iron = Math.max(0, Math.floor(d.iron || 0));
+  const crystal = Math.max(0, Math.floor(d.crystal || 0));
+  if (iron + crystal <= 0) return null;
+  return { iron, crystal, total: iron + crystal };
+}
+function findRecyclerOrigin(targetCoord) {
+  if (!state || !state.playerPlanets) return null;
+  const current = getCurrentPlanet();
+  const hasRec = p => p && p.ships && ((p.ships.reciclador || 0) > 0 || (p.ships.reciclador_grande || 0) > 0);
+  if (current && current.coord !== targetCoord && hasRec(current)) return current;
+  const others = Object.values(state.playerPlanets).filter(p => p && p.coord !== targetCoord && hasRec(p));
+  if (others.length) return others[0];
+  if (current && current.coord !== targetCoord) return current;
+  return Object.values(state.playerPlanets).find(p => p && p.coord !== targetCoord) || null;
+}
+function planDebrisRecyclers(coord) {
+  const debris = debrisAt(coord);
+  if (!debris) return { ok: false, msg: 'No hay escombros en esas coordenadas' };
+  const origin = findRecyclerOrigin(coord);
+  if (!origin) return { ok: false, debris, msg: 'No tienes ningún planeta para enviar recicladores' };
+  if (origin.coord === coord) return { ok: false, debris, origin, msg: 'Estás en ese planeta; cambia de planeta activo o coloniza otro para reciclar' };
+  const smallAvail = (origin.ships && origin.ships.reciclador) || 0;
+  const largeAvail = (origin.ships && origin.ships.reciclador_grande) || 0;
+  if (smallAvail <= 0 && largeAvail <= 0) return { ok: false, debris, origin, msg: `No tienes recicladores disponibles en ${origin.name}` };
+  const smallCap = SHIPS.reciclador.cargo || 1;
+  const largeCap = SHIPS.reciclador_grande.cargo || 1;
+  const ships = {};
+  let remaining = debris.total;
+  const smallSend = Math.min(smallAvail, Math.ceil(remaining / smallCap));
+  if (smallSend > 0) { ships.reciclador = smallSend; remaining -= smallSend * smallCap; }
+  if (remaining > 0) {
+    const largeSend = Math.min(largeAvail, Math.ceil(remaining / largeCap));
+    if (largeSend > 0) { ships.reciclador_grande = largeSend; remaining -= largeSend * largeCap; }
+  }
+  const insufficient = remaining > 0;
+  return { ok: true, debris, origin, ships, insufficient };
+}
+function openDebrisModal(coord) {
+  if (!state) return;
+  const plan = planDebrisRecyclers(coord);
+  ui.pendingDebrisCoord = coord;
+  const info = $('#debris-info');
+  const sendBtn = $('#debris-send');
+  if (info) {
+    const d = plan.debris || debrisAt(coord) || { iron: 0, crystal: 0, total: 0 };
+    let html = `<div class="meta-row"><span>Coordenadas</span><strong>${escapeHtml(coord)}</strong></div><div class="meta-row"><span>⛏ Niobio</span><strong>${fmt(d.iron)}</strong></div><div class="meta-row"><span>💎 Germanio</span><strong>${fmt(d.crystal)}</strong></div><div class="meta-row"><span>Total escombros</span><strong>${fmt(d.total)}</strong></div>`;
+    if (plan.ok) {
+      const shipDesc = Object.entries(plan.ships).map(([k, c]) => `${fmt(c)} × ${SHIPS[k].name}`).join(' + ');
+      html += `<div class="meta-row"><span>Origen</span><strong>${escapeHtml(plan.origin.name)} (${plan.origin.coord})</strong></div><div class="meta-row"><span>Recicladores a enviar</span><strong>${shipDesc}</strong></div>`;
+      if (plan.insufficient) html += `<div class="fs-warn">⚠ No hay recicladores suficientes para recoger todos los escombros. Se enviarán todos los disponibles.</div>`;
+    } else {
+      html += `<div class="fs-warn">⚠ ${escapeHtml(plan.msg)}</div>`;
+    }
+    info.innerHTML = html;
+  }
+  if (sendBtn) {
+    sendBtn.disabled = !plan.ok;
+    sendBtn.textContent = plan.ok ? (plan.insufficient ? '♻ Enviar todos los disponibles' : '♻ Enviar recicladores') : 'Sin recicladores disponibles';
+  }
+  if (window.MobilKit) MobilKit.openDialog('#debris-modal');
+}
+function sendRecyclersToPendingDebris() {
+  const coord = ui.pendingDebrisCoord;
+  if (!coord) return;
+  const plan = planDebrisRecyclers(coord);
+  if (!plan.ok) { showToast(plan.msg, 'error'); return; }
+  const res = sendFleet(plan.origin, coord, 'recycle', plan.ships, {});
+  if (!res.ok) { showToast(res.msg, 'error'); return; }
+  if (window.MobilKit) MobilKit.closeDialog();
+  ui.pendingDebrisCoord = null;
+  showToast(plan.insufficient ? 'Recicladores enviados (todos los disponibles)' : 'Recicladores enviados', 'success');
+  saveGame(); updateTopbar(); renderGalaxyView();
+}
 function renderGalaxyView() {
   if (!state) return;
   const g = ui.galaxySel, s = ui.systemSel;
@@ -2695,6 +2814,9 @@ function renderGalaxyView() {
     const isOwn = p.isPlayer && p.ownerId === state.id;
     const isEmpty = !p.ownerId;
     const moon = state.moons && state.moons[p.coord];
+    const debris = debrisAt(p.coord);
+    const row = document.createElement('div');
+    row.className = 'orbit-row';
     const item = document.createElement('button');
     item.type = 'button';
     item.className = 'orbit-item' + (isOwn ? ' own' : '') + (isEmpty ? ' empty' : '');
@@ -2709,7 +2831,18 @@ function renderGalaxyView() {
       else { $('#fleet-mission').value = 'attack'; showToast('Destino fijado: ' + (p.ownerName || 'IA') + ' (atacar)', 'info'); }
       updateFleetSummary();
     });
-    list.appendChild(item);
+    row.appendChild(item);
+    if (debris) {
+      const dbBtn = document.createElement('button');
+      dbBtn.type = 'button';
+      dbBtn.className = 'orb-debris';
+      dbBtn.title = `Escombros en ${p.coord}: ⛏ ${fmt(debris.iron)} · 💎 ${fmt(debris.crystal)} (pulsa para enviar recicladores)`;
+      dbBtn.setAttribute('aria-label', `Escombros en ${p.coord}, ${fmt(debris.total)} en total. Enviar recicladores`);
+      dbBtn.innerHTML = `<span class="orb-debris-ico">♻</span><small>${fmt(debris.total)}</small>`;
+      dbBtn.addEventListener('click', (e) => { e.stopPropagation(); openDebrisModal(p.coord); });
+      row.appendChild(dbBtn);
+    }
+    list.appendChild(row);
   });
 }
 
@@ -2874,7 +3007,9 @@ function renderReportsTab(container) {
       const allianceLine = i.allianceTag ? `<div><strong>Alianza:</strong> [${i.allianceTag}]</div>` : '';
       const prodLine = i.production ? `<div><strong>Producción/h:</strong> ⛏${fmt(i.production.iron)} 💎${fmt(i.production.crystal)} ⚗${fmt(i.production.deuterium)} ⬢${fmt(i.production.norio)}</div>` : '';
       const lastLoginLine = i.lastLogin ? `<div><strong>Última actividad:</strong> ${new Date(i.lastLogin).toLocaleString('es-ES')}</div>` : '';
-      body = `<div class="rep-body"><div><strong>Destino:</strong> ${escapeHtml(i.name)} (${i.coord})</div><div><strong>Dueño:</strong> ${escapeHtml(i.owner)}</div>${allianceLine}<div><strong>Detectado:</strong> ${i.detected ? '⚠ SÍ' : '✓ No'}</div>${moonLine}${i.resources ? `<div><strong>Recursos:</strong> ⛏${fmt(i.resources.iron)} 💎${fmt(i.resources.crystal)} ⚗${fmt(i.resources.deuterium)} ⬢${fmt(i.resources.norio)}</div>` : '<div>Recursos: información insuficiente</div>'}${prodLine}${i.defenses ? `<div><strong>Defensas:</strong> ${Object.entries(i.defenses).filter(([,c])=>c>0).map(([k,c]) => `${c}×${DEFENSES[k]?.name||k}`).join(', ') || 'ninguna'}</div>` : ''}${i.ships ? `<div><strong>Naves:</strong> ${Object.entries(i.ships).filter(([,c])=>c>0).map(([k,c]) => `${c}×${SHIPS[k]?.name||k}`).join(', ') || 'ninguna'}</div>` : ''}${i.buildings ? `<div><strong>Edificios:</strong> ${Object.entries(i.buildings).filter(([,c])=>c>0).map(([k,c]) => `${c}×${BUILDINGS[k]?.name||k}`).join(', ') || 'ninguno'}</div>` : ''}${i.research ? `<div><strong>Investigación:</strong> ${Object.entries(i.research).filter(([,c])=>c>0).map(([k,c]) => `${c}×${RESEARCH[k]?.name||k}`).join(', ') || 'ninguna'}</div>` : ''}${lastLoginLine}</div>`;
+      const spyOrigin = rep.from || '—';
+      const spyEnemy = rep.enemyName || i.owner || 'Vacío';
+      body = `<div class="rep-body"><div><strong>Enemigo:</strong> ${escapeHtml(spyEnemy)}</div><div><strong>Coordenadas de origen:</strong> ${escapeHtml(spyOrigin)}</div><div><strong>Destino:</strong> ${escapeHtml(i.name)} (${i.coord})</div><div><strong>Dueño:</strong> ${escapeHtml(i.owner)}</div>${allianceLine}<div><strong>Detectado:</strong> ${i.detected ? '⚠ SÍ' : '✓ No'}</div>${moonLine}${i.resources ? `<div><strong>Recursos:</strong> ⛏${fmt(i.resources.iron)} 💎${fmt(i.resources.crystal)} ⚗${fmt(i.resources.deuterium)} ⬢${fmt(i.resources.norio)}</div>` : '<div>Recursos: información insuficiente</div>'}${prodLine}${i.defenses ? `<div><strong>Defensas:</strong> ${Object.entries(i.defenses).filter(([,c])=>c>0).map(([k,c]) => `${c}×${DEFENSES[k]?.name||k}`).join(', ') || 'ninguna'}</div>` : ''}${i.ships ? `<div><strong>Naves:</strong> ${Object.entries(i.ships).filter(([,c])=>c>0).map(([k,c]) => `${c}×${SHIPS[k]?.name||k}`).join(', ') || 'ninguna'}</div>` : ''}${i.buildings ? `<div><strong>Edificios:</strong> ${Object.entries(i.buildings).filter(([,c])=>c>0).map(([k,c]) => `${c}×${BUILDINGS[k]?.name||k}`).join(', ') || 'ninguno'}</div>` : ''}${i.research ? `<div><strong>Investigación:</strong> ${Object.entries(i.research).filter(([,c])=>c>0).map(([k,c]) => `${c}×${RESEARCH[k]?.name||k}`).join(', ') || 'ninguna'}</div>` : ''}${lastLoginLine}</div>`;
     } else if (rep.type === 'battle') {
       const atkInit = Object.entries(rep.attacker.initial).filter(([,c])=>c>0).map(([k,c])=>`${c}×${SHIPS[k]?.name||k}`).join(', ');
       const atkSurv = Object.entries(rep.attacker.survivors).filter(([,c])=>c>0).map(([k,c])=>`${c}×${SHIPS[k]?.name||k}`).join(', ') || 'ninguna';
@@ -2883,7 +3018,11 @@ function renderReportsTab(container) {
       const loot = RESOURCES.filter(k => rep.loot[k] > 0).map(k => `${RES_META[k].icon}${fmt(rep.loot[k])}`).join(' ') || '—';
       const debris = RESOURCES.filter(k => rep.debris[k] > 0).map(k => `${RES_META[k].icon}${fmt(rep.debris[k])}`).join(' ') || '—';
       const moonLine = rep.moonFormed ? `<div style="color:var(--g-warn);font-weight:700">🌙 ¡Se formó una luna en ${rep.coord} con ${rep.moonFormed.fields} campos!</div>` : '';
-      body = `<div class="rep-body"><div><strong>Coordenadas:</strong> ${rep.coord}</div><div><strong>Atacante:</strong> ${escapeHtml(rep.attacker.ownerName || 'Tú')}</div><div><strong>Naves atacante:</strong> ${atkInit}</div><div><strong>Supervivientes:</strong> ${atkSurv}</div><div><strong>Defensor:</strong> ${escapeHtml(rep.defender.ownerName || 'IA')}</div><div><strong>Naves defensor:</strong> ${defInit}</div><div><strong>Supervivientes:</strong> ${defSurv}</div><div><strong>Saqueo:</strong> ${loot}</div><div><strong>Escombros:</strong> ${debris}</div>${moonLine}<div><strong>Rondas:</strong> ${rep.rounds.length}</div><button type="button" class="report-detail-toggle" data-rep-detail="${rep.id}">Ver detalle por ronda</button><div class="report-detail-content hidden" id="rep-detail-${rep.id}"></div></div>`;
+      const enemyName = rep.enemyName || (rep.attacker && rep.attacker.ownerName && rep.attacker.ownerName !== state.profile.name ? rep.attacker.ownerName : rep.defender && rep.defender.ownerName) || 'IA';
+      const originCoord = rep.from || (rep.attacker && rep.attacker.coord) || '—';
+      const attackerCoord = (rep.attacker && rep.attacker.coord) || rep.from || '—';
+      const defenderCoord = (rep.defender && rep.defender.coord) || rep.coord;
+      body = `<div class="rep-body"><div><strong>Enemigo:</strong> ${escapeHtml(enemyName)}</div><div><strong>Coordenadas de origen:</strong> ${escapeHtml(originCoord)}</div><div><strong>Coordenadas del combate:</strong> ${rep.coord}</div><div><strong>Atacante:</strong> ${escapeHtml(rep.attacker.ownerName || 'Tú')} (${escapeHtml(attackerCoord)})</div><div><strong>Naves atacante:</strong> ${atkInit}</div><div><strong>Supervivientes:</strong> ${atkSurv}</div><div><strong>Defensor:</strong> ${escapeHtml(rep.defender.ownerName || 'IA')} (${escapeHtml(defenderCoord)})</div><div><strong>Naves defensor:</strong> ${defInit}</div><div><strong>Supervivientes:</strong> ${defSurv}</div><div><strong>Saqueo:</strong> ${loot}</div><div><strong>Escombros:</strong> ${debris}</div>${moonLine}<div><strong>Rondas:</strong> ${rep.rounds.length}</div><button type="button" class="report-detail-toggle" data-rep-detail="${rep.id}">Ver detalle por ronda</button><div class="report-detail-content hidden" id="rep-detail-${rep.id}"></div></div>`;
     }
     div.innerHTML = `<h4>${escapeHtml(rep.title)}</h4><div class="rep-time">${new Date(rep.time).toLocaleString('es-ES')}</div>${body}`;
     list.appendChild(div);
@@ -2967,10 +3106,7 @@ function tick() {
   const dt = Math.max(0, t - planet.lastTick) / 3600000;
   if (dt > 0) {
     const eco = getPlanetEconomy(planet);
-    for (const k of RESOURCES) {
-      const cap = storageCapacity(planet, k);
-      planet.resources[k] = Math.min(cap, Math.floor((planet.resources[k] || 0) + eco.prod[k] * dt));
-    }
+    applyProductionFor(planet, dt, eco);
     planet.lastTick = t;
   }
   const queueChanged = processQueues(planet);
@@ -3037,9 +3173,12 @@ function renderAlertsBar() {
   const active = (state.alerts || []).filter(a => !a.dismissed && a.arriveAt > now());
   active.forEach(a => {
     const remaining = a.arriveAt - now();
+    const isSpy = a.mission === 'spy' || a.alertType === 'spy';
+    const typeLabel = isSpy ? 'Espionaje' : 'Ataque';
+    const shipsCount = a.shipsCount !== undefined ? a.shipsCount : fleetShipCount(a.ships || {});
     const div = document.createElement('div');
-    div.className = 'alert-red';
-    div.innerHTML = `<div class="al-icon">🚨</div><div class="al-info"><strong>ALERTA ROJA · ${escapeHtml(a.ownerName)}</strong><small>${a.from} → ${a.to} · ${a.shipsCount} naves</small></div><div class="al-time">${fmtTime(remaining)}</div><button type="button" class="al-close">✕</button>`;
+    div.className = 'alert-red' + (isSpy ? ' alert-spy' : '');
+    div.innerHTML = `<div class="al-icon">${isSpy ? '🕵' : '🚨'}</div><div class="al-info"><strong>${isSpy ? 'ALERTA · ESPIONAJE' : 'ALERTA ROJA · ATAQUE'} de ${escapeHtml(a.ownerName || 'IA')}</strong><small>Tipo: ${typeLabel} · ${escapeHtml(a.from || '?')} → ${escapeHtml(a.to || '?')} · ${fmt(shipsCount)} naves</small></div><div class="al-time">${fmtTime(remaining)}</div><button type="button" class="al-close">✕</button>`;
     div.querySelector('.al-close').addEventListener('click', () => { a.dismissed = true; renderAlertsBar(); });
     bar.appendChild(div);
   });
@@ -3047,7 +3186,8 @@ function renderAlertsBar() {
 function addAlertForEnemyFleet(fleet) {
   if (!state.alerts) state.alerts = [];
   if (state.alerts.some(a => a.fleetId === fleet.id)) return;
-  state.alerts.push({ id: 'al_' + now() + '_' + Math.random().toString(36).slice(2,6), fleetId: fleet.id, from: fleet.from, to: fleet.to, ownerName: fleet.ownerName || 'IA', shipsCount: fleetShipCount(fleet.ships), arriveAt: fleet.arriveAt, dismissed: false, createdAt: now() });
+  const mission = fleet.mission === 'spy' ? 'spy' : 'attack';
+  state.alerts.push({ id: 'al_' + now() + '_' + Math.random().toString(36).slice(2,6), fleetId: fleet.id, from: fleet.from, to: fleet.to, ownerName: fleet.ownerName || 'IA', mission, alertType: mission, shipsCount: fleetShipCount(fleet.ships), ships: { ...(fleet.ships || {}) }, arriveAt: fleet.arriveAt, dismissed: false, createdAt: now() });
   renderAlertsBar();
 }
 function processFleets() {
@@ -3071,11 +3211,16 @@ function processFleets() {
       if (fleet.arriveAt <= t) { resolveFleetArrival(fleet); changed = true; state.fleets.splice(i, 1); }
     } else { state.fleets.splice(i, 1); changed = true; }
   }
-  if (changed) { if (ui.currentView === 'fleet') renderFleetView(); renderAlertsBar(); }
+  if (changed) { if (ui.currentView === 'fleet') renderFleetView(); if (ui.currentView === 'galaxy') renderGalaxyView(); renderAlertsBar(); }
 }
 function resolveEnemyFleetArrival(fleet) {
   const targetPlanet = state.playerPlanets[fleet.to];
-  if (!targetPlanet) { addSystemMessage(`⚠ Ataque enemigo fallido`, 'combate'); return; }
+  if (!targetPlanet) { addSystemMessage(fleet.mission === 'spy' ? '🕵 Espionaje enemigo fallido' : `⚠ Ataque enemigo fallido`, fleet.mission === 'spy' ? 'espionaje' : 'combate'); return; }
+  if (fleet.mission === 'spy') {
+    const detected = Math.random() < 0.5;
+    addSystemMessage(`🕵 ${fleet.ownerName || 'IA'} espió tu planeta ${fleet.to}${detected ? ' (detectado)' : ''}`, 'espionaje');
+    return;
+  }
   const attackerShips = { ...fleet.ships };
   const defenderShips = { ...targetPlanet.ships };
   const defenderDefenses = { ...targetPlanet.defenses };
@@ -3105,7 +3250,7 @@ function resolveEnemyFleetArrival(fleet) {
   }
 
   const title = result.winner === 'defender' ? '🛡 Defensa exitosa en ' + targetPlanet.coord : result.winner === 'draw' ? '⚖ Combate sin vencedor en ' + targetPlanet.coord : '💀 Ataque recibido en ' + targetPlanet.coord;
-  const report = { id: 'rep_' + now() + '_' + Math.random().toString(36).slice(2,6), type:'battle', time: now(), title, winner: result.winner, coord: targetPlanet.coord, attacker: { initial: attackerShips, survivors: result.attackerSurvivors, ownerName: fleet.ownerName }, defender: { initial: defenderShips, survivors: result.defenderSurvivors, ownerName: state.profile.name }, defenderDefenses: { initial: defenderDefenses, survivors: result.defenderDefensesSurvivors }, loot, debris: result.debris, rounds: result.rounds, moonFormed };
+  const report = { id: 'rep_' + now() + '_' + Math.random().toString(36).slice(2,6), type:'battle', time: now(), title, winner: result.winner, coord: targetPlanet.coord, from: fleet.from, to: targetPlanet.coord, enemyName: fleet.ownerName || 'IA', enemyCoord: fleet.from, attacker: { initial: attackerShips, survivors: result.attackerSurvivors, ownerName: fleet.ownerName, coord: fleet.from }, defender: { initial: defenderShips, survivors: result.defenderSurvivors, ownerName: state.profile.name, coord: targetPlanet.coord }, defenderDefenses: { initial: defenderDefenses, survivors: result.defenderDefensesSurvivors }, loot, debris: result.debris, rounds: result.rounds, moonFormed };
   state.reports.unshift(report);
   if (state.reports.length > 50) state.reports.length = 50;
   addSystemMessage(title, 'combate');
@@ -3139,6 +3284,8 @@ function initUIEvents() {
   });
   $('#moon-name-confirm').addEventListener('click', confirmMoonName);
   $('#moon-name-input').addEventListener('keypress', (e) => { if (e.key === 'Enter') confirmMoonName(); });
+  const debrisSendBtn = $('#debris-send');
+  if (debrisSendBtn) debrisSendBtn.addEventListener('click', sendRecyclersToPendingDebris);
   $('#sel-galaxy').addEventListener('change', e => { ui.galaxySel = parseInt(e.target.value, 10); renderGalaxyView(); });
   $('#sel-system').addEventListener('change', e => { ui.systemSel = parseInt(e.target.value, 10); renderGalaxyView(); });
   $('#btn-new-profile').addEventListener('click', showNewProfilePanel);

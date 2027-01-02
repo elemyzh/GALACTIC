@@ -93,6 +93,8 @@
           <div class="eb-row"><span>Consumida</span><strong id="ov-energy-cons">0</strong></div>
           <div class="eb-row total"><span>Balance</span><strong id="ov-energy-bal">0</strong></div>
           <div class="eb-row"><span>Eficiencia</span><strong id="ov-energy-eff">100%</strong></div>
+          <div class="eb-row"><span>Satélites solares</span><strong id="ov-energy-sats">0/h</strong></div>
+          <div class="eb-row"><span>Combustible</span><strong id="ov-energy-fuel">0/h ⚗</strong></div>
         </div>
         <div id="ov-energy-warn" class="energy-warn hidden">⚠ ENERGÍA INSUFICIENTE. MEJORA TU PLANTA SOLAR.</div>
       </div>
@@ -342,6 +344,17 @@
     <p class="mk-dialog-text">Se ha formado una luna en <strong id="moon-name-coord">—</strong> con <strong id="moon-name-fields">—</strong> campos.</p>
     <label class="mk-field" style="margin-top:16px"><span class="mk-label">Ponle un nombre a tu luna</span><input type="text" id="moon-name-input" class="mk-input" maxlength="24" placeholder="Ej: Selene"></label>
     <button id="moon-name-confirm" class="mk-btn mk-btn-primary mk-btn-block" data-icon="check" type="button">Confirmar nombre</button>
+  </div>
+</div>
+
+<div id="debris-modal" class="mk-dialog" role="dialog" aria-modal="true" aria-labelledby="debris-modal-title">
+  <div class="mk-dialog-card">
+    <div class="modal-head">
+      <h3 class="mk-dialog-title" id="debris-modal-title">♻ Escombros orbitales</h3>
+      <button id="debris-modal-close" class="mk-btn mk-btn-icon mk-btn-sm mk-btn-soft" data-mk-close-dialog data-icon="close" aria-label="Cerrar" type="button"></button>
+    </div>
+    <div id="debris-info" class="debris-info"></div>
+    <button id="debris-send" class="mk-btn mk-btn-primary mk-btn-block" type="button">♻ Enviar recicladores</button>
   </div>
 </div>
 

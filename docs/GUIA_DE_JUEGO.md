@@ -166,7 +166,7 @@ Energía, ×2.2 en la Universidad, etc.).
 | Colonizadores | Especial | Colonizan planetas vacíos |
 | Recicladores | Especial | Recogen escombros de combate |
 | Recicladores Grandes | Especial | Recicladores de gran capacidad |
-| Satélites Solares | Especial | Aportan energía al planeta según su temperatura |
+| Satélites Solares | Especial | Aportan energía por unidad según la temperatura y consumen deuterio |
 | Recolectores de Materia Oscura | Especial | Producen materia oscura si el planeta tiene luna |
 | Fragatas Grandes | Transporte | Gran transporte de alto nivel |
 
@@ -194,7 +194,10 @@ misión y la carga a transportar:
 
 Las flotas activas muestran el tiempo restante, la ruta y el progreso; se
 pueden **cancelar** antes de que lleguen (salvo las de regreso). La barra de
-alertas de la parte superior avisa de ataques enemigos en curso.
+alertas de la parte superior avisa de flotas enemigas en curso e indica el
+tipo (**Ataque** o **Espionaje**) y el número de naves que llegan. Los
+reportes de batalla y espionaje muestran el enemigo y las coordenadas de
+origen de la flota.
 
 ## 7. Galaxia, colonización y lunas
 
@@ -261,8 +264,12 @@ de Impulso 1.
   ofertas de comerciantes IA. Las ofertas de IA se renuevan con el tiempo.
 - **Clasificación**: ranking por puntuación general, económica, militar o de
   investigación. Aparecen tu imperio y los **4 imperios IA**.
-- **Mensajes**: bandeja de entrada, enviados y reportes de combate con detalle
-  por ronda. Puedes redactar mensajes a otros imperios y borrar conversación.
+- **Mensajes**: bandeja de entrada, enviados y reportes de combate/espionaje
+  con enemigo, coordenadas de origen y detalle por ronda. Puedes redactar
+  mensajes a otros imperios y borrar conversación.
+- **Escombros en la galaxia**: los planetas con escombros muestran un icono ♻
+  junto a su fila; al pulsarlo se ofrece enviar los recicladores necesarios y,
+  si no hay suficientes, se envían todos los disponibles.
 - **Oficiales**: los 5 oficiales de la wiki (Comandante, Geólogo, Almirante,
   Ingeniero y Tecnócrata) **no están incluidos en esta versión**.
 
